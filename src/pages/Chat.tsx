@@ -17,6 +17,7 @@ import {
   FileText
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 interface Source {
   title: string;
@@ -49,11 +50,14 @@ const initialMessages: Message[] = [
   },
 ];
 
+const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/legal-chat`;
+
 export default function Chat() {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -73,34 +77,100 @@ export default function Chat() {
       timestamp: new Date(),
     };
 
+    const userInput = input;
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setIsLoading(true);
 
-    // Simulate AI response
-    setTimeout(() => {
-      const aiResponse: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: `Based on your question about "${input.slice(0, 50)}...", here's what Indian law says:\n\nThe relevant legal provisions can be found in multiple statutes. Under the Constitution of India and applicable central/state laws, citizens have specific rights and remedies available.\n\n**Key Points:**\n\n1. You have the right to seek legal recourse through appropriate forums\n2. Time limitations (limitation periods) may apply\n3. Documentation and evidence are crucial\n\n**Recommended Next Steps:**\n\n• Gather all relevant documents\n• Consider sending a legal notice if applicable\n• Consult with a qualified advocate for case-specific advice\n\n⚠️ This is legal information, not legal advice. For specific guidance on your matter, please consult a qualified lawyer.`,
-        sources: [
-          {
-            title: "Constitution of India",
-            section: "Article 21",
-            snippet: "Protection of life and personal liberty - No person shall be deprived of his life or personal liberty except according to procedure established by law.",
-          },
-          {
-            title: "Consumer Protection Act, 2019",
-            section: "Section 35",
-            snippet: "Complaint may be filed with the Consumer Disputes Redressal Commission by a consumer or any recognized consumer association.",
-          },
-        ],
-        confidence: 0.87,
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, aiResponse]);
+    let assistantContent = "";
+
+    try {
+      const resp = await fetch(CHAT_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          question: userInput,
+          messages: [{ role: "user", content: userInput }],
+        }),
+      });
+
+      if (!resp.ok) {
+        if (resp.status === 429) {
+          toast({ title: "Rate Limited", description: "Please try again in a moment.", variant: "destructive" });
+          setIsLoading(false);
+          return;
+        }
+        if (resp.status === 402) {
+          toast({ title: "Usage Limit", description: "AI usage limit reached.", variant: "destructive" });
+          setIsLoading(false);
+          return;
+        }
+        throw new Error("Failed to get response");
+      }
+
+      // Parse sources from headers
+      const sourcesHeader = resp.headers.get("X-Legal-Sources");
+      const confidenceHeader = resp.headers.get("X-Confidence");
+      const sources: Source[] = sourcesHeader ? JSON.parse(sourcesHeader) : [];
+      const confidence = confidenceHeader ? parseFloat(confidenceHeader) : 0.85;
+
+      if (!resp.body) throw new Error("No response body");
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let textBuffer = "";
+
+      // Create initial assistant message
+      const assistantId = (Date.now() + 1).toString();
+      setMessages((prev) => [
+        ...prev,
+        { id: assistantId, role: "assistant", content: "", sources, confidence, timestamp: new Date() },
+      ]);
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        textBuffer += decoder.decode(value, { stream: true });
+
+        let newlineIndex: number;
+        while ((newlineIndex = textBuffer.indexOf("\n")) !== -1) {
+          let line = textBuffer.slice(0, newlineIndex);
+          textBuffer = textBuffer.slice(newlineIndex + 1);
+
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          if (line.startsWith(":") || line.trim() === "") continue;
+          if (!line.startsWith("data: ")) continue;
+
+          const jsonStr = line.slice(6).trim();
+          if (jsonStr === "[DONE]") break;
+
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const content = parsed.choices?.[0]?.delta?.content as string | undefined;
+            if (content) {
+              assistantContent += content;
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantId ? { ...m, content: assistantContent } : m
+                )
+              );
+            }
+          } catch {
+            textBuffer = line + "\n" + textBuffer;
+            break;
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Chat error:", error);
+      toast({ title: "Error", description: "Failed to get response. Please try again.", variant: "destructive" });
+    } finally {
       setIsLoading(false);
-    }, 2000);
+    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
