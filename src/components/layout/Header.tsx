@@ -1,39 +1,53 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Scale, Menu, X, MessageSquare, Upload, FileText, BookOpen, History } from "lucide-react";
+import { Scale, Menu, X, MessageSquare, Upload, FileText, BookOpen, History, LogIn, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const navItems = [
   { path: "/chat", label: "Legal Chat", icon: MessageSquare },
   { path: "/upload", label: "Upload", icon: Upload },
   { path: "/drafts", label: "Drafts", icon: FileText },
-  { path: "/explore", label: "Law Explorer", icon: BookOpen },
+  { path: "/explore", label: "Explorer", icon: BookOpen },
   { path: "/history", label: "History", icon: History },
 ];
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const { user, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+    setMobileMenuOpen(false);
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center justify-between">
+      <div className="container flex h-14 md:h-16 items-center justify-between px-3 md:px-4">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2 group">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-hero">
-            <Scale className="h-5 w-5 text-gold" />
+        <Link to="/" className="flex items-center gap-2 group shrink-0">
+          <div className="flex h-8 w-8 md:h-10 md:w-10 items-center justify-center rounded-lg bg-gradient-hero">
+            <Scale className="h-4 w-4 md:h-5 md:w-5 text-gold" />
           </div>
           <div className="hidden sm:block">
-            <span className="font-display text-xl font-bold text-foreground">
+            <span className="font-display text-lg md:text-xl font-bold text-foreground">
               Nyaya<span className="text-gold">Sahay</span>
             </span>
-            <p className="text-[10px] text-muted-foreground -mt-1">Indian Legal AI Assistant</p>
+            <p className="text-[9px] md:text-[10px] text-muted-foreground -mt-1">Indian Legal AI</p>
           </div>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-1">
+        <nav className="hidden lg:flex items-center gap-0.5">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -43,42 +57,81 @@ export function Header() {
                   variant="ghost"
                   size="sm"
                   className={cn(
-                    "gap-2 font-medium",
+                    "gap-1.5 font-medium text-sm px-3",
                     isActive && "bg-muted text-foreground"
                   )}
                 >
                   <Icon className="h-4 w-4" />
-                  {item.label}
+                  <span className="hidden xl:inline">{item.label}</span>
                 </Button>
               </Link>
             );
           })}
         </nav>
 
-        {/* CTA Button */}
-        <div className="hidden md:flex items-center gap-3">
-          <Link to="/chat">
+        {/* Right Section - Auth & CTA */}
+        <div className="flex items-center gap-2">
+          {/* Desktop Auth */}
+          <div className="hidden md:flex items-center gap-2">
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="gap-2">
+                    <div className="h-7 w-7 rounded-full bg-gold/20 flex items-center justify-center">
+                      <User className="h-4 w-4 text-gold" />
+                    </div>
+                    <span className="hidden xl:inline max-w-[120px] truncate text-sm">
+                      {user.email}
+                    </span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem asChild>
+                    <Link to="/history" className="flex items-center gap-2">
+                      <History className="h-4 w-4" />
+                      Chat History
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleSignOut} className="text-destructive">
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Sign Out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Link to="/auth">
+                <Button variant="ghost" size="sm" className="gap-2">
+                  <LogIn className="h-4 w-4" />
+                  <span className="hidden xl:inline">Sign In</span>
+                </Button>
+              </Link>
+            )}
+          </div>
+
+          {/* CTA Button - Desktop */}
+          <Link to="/chat" className="hidden md:block">
             <Button variant="hero" size="sm">
               Ask Legal Question
             </Button>
           </Link>
-        </div>
 
-        {/* Mobile Menu Button */}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="md:hidden"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </Button>
+          {/* Mobile Menu Button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="lg:hidden h-9 w-9"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
+        </div>
       </div>
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-border bg-background animate-fade-in">
-          <nav className="container py-4 flex flex-col gap-2">
+        <div className="lg:hidden border-t border-border bg-background animate-fade-in">
+          <nav className="container py-3 px-3 flex flex-col gap-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.path;
@@ -90,20 +143,46 @@ export function Header() {
                 >
                   <Button
                     variant="ghost"
+                    size="sm"
                     className={cn(
-                      "w-full justify-start gap-3",
+                      "w-full justify-start gap-3 h-10",
                       isActive && "bg-muted"
                     )}
                   >
-                    <Icon className="h-5 w-5" />
+                    <Icon className="h-4 w-4" />
                     {item.label}
                   </Button>
                 </Link>
               );
             })}
-            <div className="pt-2 border-t border-border mt-2">
+            
+            <div className="pt-2 border-t border-border mt-2 space-y-2">
+              {user ? (
+                <>
+                  <div className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground">
+                    <User className="h-4 w-4" />
+                    <span className="truncate">{user.email}</span>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start gap-3 text-destructive"
+                    onClick={handleSignOut}
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Sign Out
+                  </Button>
+                </>
+              ) : (
+                <Link to="/auth" onClick={() => setMobileMenuOpen(false)}>
+                  <Button variant="outline" size="sm" className="w-full gap-2">
+                    <LogIn className="h-4 w-4" />
+                    Sign In / Sign Up
+                  </Button>
+                </Link>
+              )}
               <Link to="/chat" onClick={() => setMobileMenuOpen(false)}>
-                <Button variant="hero" className="w-full">
+                <Button variant="hero" size="sm" className="w-full">
                   Ask Legal Question
                 </Button>
               </Link>
