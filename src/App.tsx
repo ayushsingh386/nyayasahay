@@ -11,6 +11,8 @@ import Drafts from "./pages/Drafts";
 import Explore from "./pages/Explore";
 import History from "./pages/History";
 import Auth from "./pages/Auth";
+import CaseTracking from "./pages/CaseTracking";
+import FindLawyer from "./pages/FindLawyer";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,6 +32,8 @@ const App = () => (
             <Route path="/explore" element={<Explore />} />
             <Route path="/history" element={<History />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/cases" element={<CaseTracking />} />
+            <Route path="/find-lawyer" element={<FindLawyer />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
