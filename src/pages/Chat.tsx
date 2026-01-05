@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -14,10 +15,16 @@ import {
   AlertTriangle,
   User,
   BookOpen,
-  FileText
+  FileText,
+  Mic,
+  MicOff,
+  Briefcase,
+  Users
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { useVoiceSearch } from "@/hooks/useVoiceSearch";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface Source {
   title: string;
@@ -34,30 +41,47 @@ interface Message {
   timestamp: Date;
 }
 
-const suggestedQuestions = [
-  "What are my rights as a tenant in India?",
-  "How do I file a consumer complaint?",
-  "What is the process for filing an RTI?",
-  "Can I get bail in a non-bailable offense?",
-];
-
-const initialMessages: Message[] = [
-  {
-    id: "1",
-    role: "assistant",
-    content: "Namaste! I'm NyayaSahay, your AI legal assistant for Indian law. I can help you understand legal concepts, draft documents, and find relevant statutes and judgments.\n\nHow can I assist you today?",
-    timestamp: new Date(),
-  },
-];
-
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/legal-chat`;
 
 export default function Chat() {
-  const [messages, setMessages] = useState<Message[]>(initialMessages);
+  const { t } = useLanguage();
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+
+  // Voice search
+  const handleVoiceResult = useCallback((transcript: string) => {
+    setInput(transcript);
+  }, []);
+
+  const { isListening, isSupported, startListening, stopListening, transcript } = useVoiceSearch(handleVoiceResult);
+
+  // Update input when transcript changes
+  useEffect(() => {
+    if (transcript) {
+      setInput(transcript);
+    }
+  }, [transcript]);
+
+  const suggestedQuestions = [
+    "What are my rights as a tenant in India?",
+    "How do I file a consumer complaint?",
+    "What is the process for filing an RTI?",
+    "Can I get bail in a non-bailable offense?",
+  ];
+
+  // Initialize with greeting
+  useEffect(() => {
+    const greeting = `${t('chat.greeting')}\n\n${t('chat.howCanIHelp')}`;
+    setMessages([{
+      id: "1",
+      role: "assistant",
+      content: greeting,
+      timestamp: new Date(),
+    }]);
+  }, [t]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -177,6 +201,14 @@ export default function Chat() {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSend();
+    }
+  };
+
+  const toggleVoice = () => {
+    if (isListening) {
+      stopListening();
+    } else {
+      startListening();
     }
   };
 
@@ -352,25 +384,49 @@ export default function Chat() {
           {/* Input Area */}
           <div className="border-t border-border bg-background p-3 sm:p-4 md:p-6 shrink-0">
             <div className="max-w-3xl mx-auto">
-              <div className="relative">
-                <textarea
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyPress={handleKeyPress}
-                  placeholder="Ask a legal question..."
-                  className="w-full min-h-[48px] sm:min-h-[56px] max-h-28 sm:max-h-32 resize-none rounded-xl border border-border bg-card px-3 sm:px-4 py-2.5 sm:py-3 pr-12 sm:pr-14 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold transition-all"
-                  rows={1}
-                />
-                <Button
-                  variant="hero"
-                  size="icon"
-                  className="absolute right-1.5 sm:right-2 bottom-1.5 sm:bottom-2 h-8 w-8 sm:h-10 sm:w-10"
-                  onClick={handleSend}
-                  disabled={!input.trim() || isLoading}
-                >
-                  <Send className="h-4 w-4 sm:h-5 sm:w-5" />
-                </Button>
+              <div className="relative flex gap-2">
+                <div className="relative flex-1">
+                  <textarea
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyPress={handleKeyPress}
+                    placeholder={t('chat.placeholder')}
+                    className="w-full min-h-[48px] sm:min-h-[56px] max-h-28 sm:max-h-32 resize-none rounded-xl border border-border bg-card px-3 sm:px-4 py-2.5 sm:py-3 pr-12 sm:pr-14 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold transition-all"
+                    rows={1}
+                  />
+                  <Button
+                    variant="hero"
+                    size="icon"
+                    className="absolute right-1.5 sm:right-2 bottom-1.5 sm:bottom-2 h-8 w-8 sm:h-10 sm:w-10"
+                    onClick={handleSend}
+                    disabled={!input.trim() || isLoading}
+                  >
+                    <Send className="h-4 w-4 sm:h-5 sm:w-5" />
+                  </Button>
+                </div>
+                {isSupported && (
+                  <Button
+                    variant={isListening ? "destructive" : "outline"}
+                    size="icon"
+                    className={cn(
+                      "h-[48px] w-[48px] sm:h-[56px] sm:w-[56px] shrink-0",
+                      isListening && "animate-pulse"
+                    )}
+                    onClick={toggleVoice}
+                  >
+                    {isListening ? (
+                      <MicOff className="h-5 w-5" />
+                    ) : (
+                      <Mic className="h-5 w-5" />
+                    )}
+                  </Button>
+                )}
               </div>
+              {isListening && (
+                <p className="text-xs text-gold mt-2 text-center animate-pulse">
+                  {t('chat.listening')}
+                </p>
+              )}
               <p className="text-[10px] sm:text-xs text-muted-foreground mt-2 text-center hidden sm:block">
                 NyayaSahay provides legal information only—not legal advice. Always consult a qualified advocate.
               </p>
@@ -380,44 +436,64 @@ export default function Chat() {
 
         {/* Sidebar - Quick Actions (Desktop only) */}
         <div className="hidden lg:block w-64 xl:w-72 border-l border-border bg-cream-dark p-4 shrink-0 overflow-y-auto">
-          <h3 className="font-display font-semibold mb-4 text-sm">Quick Actions</h3>
+          <h3 className="font-display font-semibold mb-4 text-sm">{t('quickActions.title')}</h3>
           
           <div className="space-y-3">
-            <Card variant="interactive" className="p-3">
-              <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded-lg bg-gold/20 flex items-center justify-center shrink-0">
-                  <FileText className="h-4 w-4 text-gold" />
+            <Link to="/drafts">
+              <Card variant="interactive" className="p-3">
+                <div className="flex items-center gap-3">
+                  <div className="h-8 w-8 rounded-lg bg-gold/20 flex items-center justify-center shrink-0">
+                    <FileText className="h-4 w-4 text-gold" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-medium text-sm truncate">{t('quickActions.generateDraft')}</p>
+                    <p className="text-xs text-muted-foreground truncate">Legal notice, RTI, etc.</p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="font-medium text-sm truncate">Generate Draft</p>
-                  <p className="text-xs text-muted-foreground truncate">Legal notice, RTI, etc.</p>
-                </div>
-              </div>
-            </Card>
+              </Card>
+            </Link>
 
-            <Card variant="interactive" className="p-3">
-              <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                  <BookOpen className="h-4 w-4 text-primary" />
+            <Link to="/explore">
+              <Card variant="interactive" className="p-3">
+                <div className="flex items-center gap-3">
+                  <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                    <BookOpen className="h-4 w-4 text-primary" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-medium text-sm truncate">{t('quickActions.browseLaws')}</p>
+                    <p className="text-xs text-muted-foreground truncate">BNS, BNSS, Constitution</p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="font-medium text-sm truncate">Browse Laws</p>
-                  <p className="text-xs text-muted-foreground truncate">IPC, CrPC, Constitution</p>
-                </div>
-              </div>
-            </Card>
+              </Card>
+            </Link>
 
-            <Card variant="interactive" className="p-3">
-              <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0">
-                  <ExternalLink className="h-4 w-4 text-emerald-600" />
+            <Link to="/find-lawyer">
+              <Card variant="interactive" className="p-3">
+                <div className="flex items-center gap-3">
+                  <div className="h-8 w-8 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0">
+                    <Users className="h-4 w-4 text-emerald-600" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-medium text-sm truncate">{t('quickActions.findLawyer')}</p>
+                    <p className="text-xs text-muted-foreground truncate">Get professional help</p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="font-medium text-sm truncate">Find Lawyer</p>
-                  <p className="text-xs text-muted-foreground truncate">Get professional help</p>
+              </Card>
+            </Link>
+
+            <Link to="/cases">
+              <Card variant="interactive" className="p-3">
+                <div className="flex items-center gap-3">
+                  <div className="h-8 w-8 rounded-lg bg-purple-500/10 flex items-center justify-center shrink-0">
+                    <Briefcase className="h-4 w-4 text-purple-600" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-medium text-sm truncate">{t('quickActions.trackCase')}</p>
+                    <p className="text-xs text-muted-foreground truncate">Monitor your cases</p>
+                  </div>
                 </div>
-              </div>
-            </Card>
+              </Card>
+            </Link>
           </div>
 
           <div className="mt-6 p-3 bg-primary/5 rounded-xl border border-primary/10">

@@ -3,6 +3,7 @@ import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/hooks/useLanguage";
 import { 
   Scale, 
   MessageSquare, 
@@ -15,62 +16,88 @@ import {
   Sparkles,
   Clock,
   Users,
-  Gavel
+  Gavel,
+  Briefcase,
+  Newspaper,
+  Mic
 } from "lucide-react";
 
-const features = [
-  {
-    icon: MessageSquare,
-    title: "Legal Chat",
-    description: "Ask questions about Indian law and get grounded answers with citations from statutes and judgments.",
-    href: "/chat",
-    badge: "AI-Powered",
-  },
-  {
-    icon: Upload,
-    title: "Document Analysis",
-    description: "Upload legal documents for AI-powered summarization and key clause extraction.",
-    href: "/upload",
-    badge: "Upload & Analyze",
-  },
-  {
-    icon: FileText,
-    title: "Draft Generator",
-    description: "Generate formatted legal drafts including complaints, notices, and RTI applications.",
-    href: "/drafts",
-    badge: "Templates",
-  },
-  {
-    icon: BookOpen,
-    title: "Law Explorer",
-    description: "Browse and search through Indian statutes, acts, and landmark judgments.",
-    href: "/explore",
-    badge: "Research",
-  },
-];
-
-const stats = [
-  { label: "Acts & Statutes", value: "200+", icon: Gavel },
-  { label: "Court Judgments", value: "10,000+", icon: Scale },
-  { label: "Questions Answered", value: "50,000+", icon: MessageSquare },
-  { label: "Users Helped", value: "25,000+", icon: Users },
-];
-
-const useCases = [
-  "Tenant-landlord disputes",
-  "Consumer protection claims",
-  "RTI applications",
-  "Employment issues",
-  "Property documentation",
-  "Criminal law queries",
-];
-
 export default function Index() {
+  const { t } = useLanguage();
+
+  const features = [
+    {
+      icon: MessageSquare,
+      title: "Legal Chat",
+      description: "Ask questions about Indian law and get grounded answers with citations from statutes and judgments.",
+      href: "/chat",
+      badge: "AI-Powered",
+    },
+    {
+      icon: Briefcase,
+      title: "Case Tracking",
+      description: "Register and track your legal cases in real-time with status updates and timeline.",
+      href: "/cases",
+      badge: "Live Tracking",
+    },
+    {
+      icon: Users,
+      title: "Find Lawyer",
+      description: "Connect with experienced legal professionals based on expertise, location, and ratings.",
+      href: "/find-lawyer",
+      badge: "Recommendation",
+    },
+    {
+      icon: FileText,
+      title: "Draft Generator",
+      description: "Generate formatted legal drafts including complaints, notices, and RTI applications.",
+      href: "/drafts",
+      badge: "Templates",
+    },
+    {
+      icon: BookOpen,
+      title: "Law Explorer",
+      description: "Browse and search through Indian statutes, acts, and landmark judgments.",
+      href: "/explore",
+      badge: "Research",
+    },
+    {
+      icon: Newspaper,
+      title: "Legal News",
+      description: "Stay updated with the latest legal news, court judgments, and policy changes.",
+      href: "/news",
+      badge: "Updates",
+    },
+  ];
+
+  const stats = [
+    { label: "Acts & Statutes", value: "200+", icon: Gavel },
+    { label: "Court Judgments", value: "10,000+", icon: Scale },
+    { label: "Questions Answered", value: "50,000+", icon: MessageSquare },
+    { label: "Users Helped", value: "25,000+", icon: Users },
+  ];
+
+  const useCases = [
+    "Tenant-landlord disputes",
+    "Consumer protection claims",
+    "RTI applications",
+    "Employment issues",
+    "Property documentation",
+    "Criminal law queries",
+  ];
+
+  const quickActions = [
+    { icon: MessageSquare, label: "Ask Legal Question", href: "/chat", color: "bg-gold/20 text-gold" },
+    { icon: Briefcase, label: "Track My Case", href: "/cases", color: "bg-purple-500/20 text-purple-600" },
+    { icon: Users, label: "Find a Lawyer", href: "/find-lawyer", color: "bg-emerald-500/20 text-emerald-600" },
+    { icon: Mic, label: "Voice Search", href: "/chat", color: "bg-blue-500/20 text-blue-600" },
+  ];
+
   return (
     <Layout>
       {/* Hero Section */}
       <section className="relative bg-gradient-hero py-16 md:py-24 lg:py-32 overflow-hidden">
-        {/* Decorative elements - contained within section */}
+        {/* Decorative elements */}
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute -top-32 -right-32 w-64 h-64 md:w-96 md:h-96 bg-gold/10 rounded-full blur-3xl" />
           <div className="absolute -bottom-32 -left-32 w-64 h-64 md:w-96 md:h-96 bg-gold/5 rounded-full blur-3xl" />
@@ -84,26 +111,25 @@ export default function Index() {
             </Badge>
             
             <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-4 md:mb-6 animate-fade-in stagger-1 opacity-0">
-              Legal Guidance for
-              <span className="text-gold block mt-2">Every Indian Citizen</span>
+              {t('hero.title')}
+              <span className="text-gold block mt-2">{t('hero.titleHighlight')}</span>
             </h1>
             
             <p className="text-base md:text-lg lg:text-xl text-primary-foreground/80 mb-6 md:mb-8 animate-fade-in stagger-2 opacity-0 max-w-2xl mx-auto">
-              Get answers grounded in Indian law, generate legal documents, and understand your rights—
-              all powered by AI trained on statutes and court judgments.
+              {t('hero.subtitle')}
             </p>
             
             <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center animate-fade-in stagger-3 opacity-0">
               <Link to="/chat">
                 <Button variant="hero" size="lg" className="w-full sm:w-auto">
                   <MessageSquare className="h-5 w-5" />
-                  Ask a Legal Question
+                  {t('hero.cta')}
                 </Button>
               </Link>
               <Link to="/explore">
                 <Button variant="outline" size="lg" className="w-full sm:w-auto border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
                   <BookOpen className="h-5 w-5" />
-                  Explore Laws
+                  {t('hero.exploreLaws')}
                 </Button>
               </Link>
             </div>
@@ -111,8 +137,35 @@ export default function Index() {
         </div>
       </section>
 
+      {/* Quick Actions Section */}
+      <section className="py-8 md:py-12 bg-cream-dark border-b border-border">
+        <div className="container">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+            {quickActions.map((action, index) => {
+              const Icon = action.icon;
+              return (
+                <Link key={action.label} to={action.href}>
+                  <Card 
+                    variant="interactive" 
+                    className="h-full animate-fade-in opacity-0"
+                    style={{ animationDelay: `${index * 0.1}s` }}
+                  >
+                    <CardContent className="p-4 flex flex-col items-center text-center gap-3">
+                      <div className={`h-12 w-12 rounded-xl ${action.color} flex items-center justify-center`}>
+                        <Icon className="h-6 w-6" />
+                      </div>
+                      <span className="font-medium text-sm">{action.label}</span>
+                    </CardContent>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Stats Section */}
-      <section className="py-10 md:py-12 bg-cream-dark border-y border-border">
+      <section className="py-10 md:py-12 border-b border-border">
         <div className="container">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
             {stats.map((stat, index) => {
@@ -147,7 +200,7 @@ export default function Index() {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-4 md:gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {features.map((feature, index) => {
               const Icon = feature.icon;
               return (
