@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Scale, Menu, X, MessageSquare, Upload, FileText, BookOpen, History, LogIn, LogOut, User, Briefcase, Users } from "lucide-react";
+import { Scale, Menu, X, MessageSquare, FileText, BookOpen, LogIn, LogOut, User, Briefcase, Users, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useLanguage } from "@/hooks/useLanguage";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,18 +14,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const navItems = [
-  { path: "/chat", label: "Legal Chat", icon: MessageSquare },
-  { path: "/cases", label: "My Cases", icon: Briefcase },
-  { path: "/find-lawyer", label: "Find Lawyer", icon: Users },
-  { path: "/drafts", label: "Drafts", icon: FileText },
-  { path: "/explore", label: "Explorer", icon: BookOpen },
-];
-
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const { user, signOut } = useAuth();
+  const { t } = useLanguage();
+
+  const navItems = [
+    { path: "/chat", label: t('nav.chat'), icon: MessageSquare },
+    { path: "/cases", label: t('nav.cases'), icon: Briefcase },
+    { path: "/find-lawyer", label: t('nav.findLawyer'), icon: Users },
+    { path: "/drafts", label: t('nav.drafts'), icon: FileText },
+    { path: "/explore", label: t('nav.explore'), icon: BookOpen },
+    { path: "/news", label: t('nav.news'), icon: Newspaper },
+  ];
 
   const handleSignOut = async () => {
     await signOut();
@@ -69,8 +73,11 @@ export function Header() {
           })}
         </nav>
 
-        {/* Right Section - Auth & CTA */}
+        {/* Right Section - Auth, Language & CTA */}
         <div className="flex items-center gap-2">
+          {/* Language Switcher */}
+          <LanguageSwitcher />
+
           {/* Desktop Auth */}
           <div className="hidden md:flex items-center gap-2">
             {user ? (
@@ -87,9 +94,9 @@ export function Header() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
                   <DropdownMenuItem asChild>
-                    <Link to="/history" className="flex items-center gap-2">
-                      <History className="h-4 w-4" />
-                      Chat History
+                    <Link to="/cases" className="flex items-center gap-2">
+                      <Briefcase className="h-4 w-4" />
+                      {t('nav.cases')}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
@@ -112,7 +119,7 @@ export function Header() {
           {/* CTA Button - Desktop */}
           <Link to="/chat" className="hidden md:block">
             <Button variant="hero" size="sm">
-              Ask Legal Question
+              {t('hero.cta')}
             </Button>
           </Link>
 
@@ -183,7 +190,7 @@ export function Header() {
               )}
               <Link to="/chat" onClick={() => setMobileMenuOpen(false)}>
                 <Button variant="hero" size="sm" className="w-full">
-                  Ask Legal Question
+                  {t('hero.cta')}
                 </Button>
               </Link>
             </div>

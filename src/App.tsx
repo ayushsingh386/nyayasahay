@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
+import { LanguageProvider } from "@/hooks/useLanguage";
 import Index from "./pages/Index";
 import Chat from "./pages/Chat";
 import Upload from "./pages/Upload";
@@ -13,13 +14,15 @@ import History from "./pages/History";
 import Auth from "./pages/Auth";
 import CaseTracking from "./pages/CaseTracking";
 import FindLawyer from "./pages/FindLawyer";
+import LegalNews from "./pages/LegalNews";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <AuthProvider>
+    <LanguageProvider>
+      <AuthProvider>
       <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -34,11 +37,13 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/cases" element={<CaseTracking />} />
             <Route path="/find-lawyer" element={<FindLawyer />} />
+            <Route path="/news" element={<LegalNews />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
-    </AuthProvider>
+      </AuthProvider>
+    </LanguageProvider>
   </QueryClientProvider>
 );
 
