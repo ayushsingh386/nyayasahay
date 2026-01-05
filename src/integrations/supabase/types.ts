@@ -14,6 +14,97 @@ export type Database = {
   }
   public: {
     Tables: {
+      case_updates: {
+        Row: {
+          case_id: string
+          created_at: string
+          description: string | null
+          id: string
+          title: string
+          update_date: string
+        }
+        Insert: {
+          case_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          title: string
+          update_date?: string
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          title?: string
+          update_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_updates_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cases: {
+        Row: {
+          case_number: string
+          case_type: Database["public"]["Enums"]["practice_area"]
+          court_name: string | null
+          created_at: string
+          description: string | null
+          filing_date: string
+          id: string
+          lawyer_id: string | null
+          next_hearing_date: string | null
+          status: Database["public"]["Enums"]["case_status"]
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          case_number: string
+          case_type: Database["public"]["Enums"]["practice_area"]
+          court_name?: string | null
+          created_at?: string
+          description?: string | null
+          filing_date?: string
+          id?: string
+          lawyer_id?: string | null
+          next_hearing_date?: string | null
+          status?: Database["public"]["Enums"]["case_status"]
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          case_number?: string
+          case_type?: Database["public"]["Enums"]["practice_area"]
+          court_name?: string | null
+          created_at?: string
+          description?: string | null
+          filing_date?: string
+          id?: string
+          lawyer_id?: string | null
+          next_hearing_date?: string | null
+          status?: Database["public"]["Enums"]["case_status"]
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cases_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           confidence: number | null
@@ -79,6 +170,63 @@ export type Database = {
         }
         Relationships: []
       }
+      lawyers: {
+        Row: {
+          avatar_url: string | null
+          bar_council_id: string | null
+          bio: string | null
+          cases_handled: number | null
+          created_at: string
+          email: string | null
+          experience_years: number
+          hourly_rate: number | null
+          id: string
+          is_available: boolean | null
+          location: string | null
+          name: string
+          phone: string | null
+          practice_areas: Database["public"]["Enums"]["practice_area"][]
+          rating: number | null
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          bar_council_id?: string | null
+          bio?: string | null
+          cases_handled?: number | null
+          created_at?: string
+          email?: string | null
+          experience_years?: number
+          hourly_rate?: number | null
+          id?: string
+          is_available?: boolean | null
+          location?: string | null
+          name: string
+          phone?: string | null
+          practice_areas: Database["public"]["Enums"]["practice_area"][]
+          rating?: number | null
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          bar_council_id?: string | null
+          bio?: string | null
+          cases_handled?: number | null
+          created_at?: string
+          email?: string | null
+          experience_years?: number
+          hourly_rate?: number | null
+          id?: string
+          is_available?: boolean | null
+          location?: string | null
+          name?: string
+          phone?: string | null
+          practice_areas?: Database["public"]["Enums"]["practice_area"][]
+          rating?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -117,7 +265,24 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      case_status:
+        | "pending"
+        | "in_progress"
+        | "hearing_scheduled"
+        | "adjourned"
+        | "resolved"
+        | "closed"
+      practice_area:
+        | "criminal"
+        | "civil"
+        | "family"
+        | "corporate"
+        | "property"
+        | "taxation"
+        | "labor"
+        | "constitutional"
+        | "intellectual_property"
+        | "immigration"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -244,6 +409,27 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      case_status: [
+        "pending",
+        "in_progress",
+        "hearing_scheduled",
+        "adjourned",
+        "resolved",
+        "closed",
+      ],
+      practice_area: [
+        "criminal",
+        "civil",
+        "family",
+        "corporate",
+        "property",
+        "taxation",
+        "labor",
+        "constitutional",
+        "intellectual_property",
+        "immigration",
+      ],
+    },
   },
 } as const
