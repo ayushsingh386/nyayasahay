@@ -2,3 +2,6 @@ project_id = "jwhnsmtpneiihmvqxmkt"
 
 [functions.legal-chat]
 verify_jwt = false
+
+[functions.legal-news]
+verify_jwt = false
