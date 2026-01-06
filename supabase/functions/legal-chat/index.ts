@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -60,20 +61,126 @@ function getRelevantSources(question: string): { sources: Array<{title: string, 
   }
 }
 
+// Input validation helper
+function validateInput(body: unknown): { valid: boolean; error?: string; messages?: Array<{role: string; content: string}>; question?: string } {
+  if (!body || typeof body !== 'object') {
+    return { valid: false, error: 'Invalid request body' };
+  }
+
+  const { messages, question } = body as { messages?: unknown; question?: unknown };
+
+  // Validate messages array if provided
+  if (messages !== undefined) {
+    if (!Array.isArray(messages)) {
+      return { valid: false, error: 'Messages must be an array' };
+    }
+    if (messages.length > 50) {
+      return { valid: false, error: 'Too many messages (max 50)' };
+    }
+    for (const msg of messages) {
+      if (!msg || typeof msg !== 'object') {
+        return { valid: false, error: 'Invalid message format' };
+      }
+      if (typeof msg.role !== 'string' || !['user', 'assistant', 'system'].includes(msg.role)) {
+        return { valid: false, error: 'Invalid message role' };
+      }
+      if (typeof msg.content !== 'string') {
+        return { valid: false, error: 'Message content must be a string' };
+      }
+      if (msg.content.length > 10000) {
+        return { valid: false, error: 'Message content too long (max 10000 characters)' };
+      }
+    }
+  }
+
+  // Validate question if provided
+  if (question !== undefined) {
+    if (typeof question !== 'string') {
+      return { valid: false, error: 'Question must be a string' };
+    }
+    if (question.length > 5000) {
+      return { valid: false, error: 'Question too long (max 5000 characters)' };
+    }
+  }
+
+  // At least one of messages or question must be provided
+  if (!messages && !question) {
+    return { valid: false, error: 'Either messages or question is required' };
+  }
+
+  return { 
+    valid: true, 
+    messages: messages as Array<{role: string; content: string}> | undefined, 
+    question: question as string | undefined 
+  };
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { messages, question } = await req.json();
+    // Verify authentication
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader?.startsWith('Bearer ')) {
+      console.log("Missing or invalid authorization header");
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Create Supabase client and verify user
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
+    const token = authHeader.replace('Bearer ', '');
+    const { data: claimsData, error: claimsError } = await supabaseClient.auth.getClaims(token);
+    
+    if (claimsError || !claimsData?.claims) {
+      console.log("Invalid token:", claimsError?.message);
+      return new Response(JSON.stringify({ error: 'Invalid token' }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const userId = claimsData.claims.sub;
+    console.log("Authenticated user:", userId);
+
+    // Parse and validate request body
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response(JSON.stringify({ error: 'Invalid JSON' }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const validation = validateInput(body);
+    if (!validation.valid) {
+      console.log("Validation error:", validation.error);
+      return new Response(JSON.stringify({ error: validation.error }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { messages, question } = validation;
+    
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    console.log("Processing legal question:", question);
+    console.log("Processing legal question for user:", userId);
 
     // Get relevant legal sources for RAG
     const { sources, context } = getRelevantSources(question || messages?.[messages.length - 1]?.content || "");

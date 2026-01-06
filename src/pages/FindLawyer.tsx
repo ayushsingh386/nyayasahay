@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/useAuth';
 import { 
   Search, 
   Star, 
@@ -72,6 +74,8 @@ const practiceAreaColors: Record<PracticeArea, string> = {
 
 export default function FindLawyer() {
   const { toast } = useToast();
+  const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
   const [lawyers, setLawyers] = useState<Lawyer[]>([]);
   const [filteredLawyers, setFilteredLawyers] = useState<Lawyer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -87,8 +91,16 @@ export default function FindLawyer() {
   const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
-    fetchLawyers();
-  }, []);
+    if (!authLoading && !user) {
+      setIsLoading(false);
+    }
+  }, [user, authLoading]);
+
+  useEffect(() => {
+    if (user) {
+      fetchLawyers();
+    }
+  }, [user]);
 
   useEffect(() => {
     applyFilters();
@@ -175,11 +187,35 @@ export default function FindLawyer() {
     return stars;
   };
 
-  if (isLoading) {
+  if (isLoading || authLoading) {
     return (
       <Layout>
         <div className="min-h-[60vh] flex items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-gold" />
+        </div>
+      </Layout>
+    );
+  }
+
+  // Show login prompt if not authenticated
+  if (!user) {
+    return (
+      <Layout>
+        <div className="container mx-auto px-4 py-16 max-w-lg">
+          <Card className="text-center">
+            <CardContent className="pt-8 pb-8">
+              <Scale className="h-16 w-16 text-gold mx-auto mb-4" />
+              <h2 className="text-2xl font-display font-bold mb-2">Authentication Required</h2>
+              <p className="text-muted-foreground mb-6">
+                Please log in to browse and contact our network of verified lawyers.
+              </p>
+              <Link to="/auth">
+                <Button className="bg-gold hover:bg-gold-dark text-navy">
+                  Log In / Sign Up
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
         </div>
       </Layout>
     );
