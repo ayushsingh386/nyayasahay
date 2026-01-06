@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/hooks/useLanguage";
+import { NotificationCenter } from "@/components/NotificationCenter";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -73,8 +74,11 @@ export function Header() {
           })}
         </nav>
 
-        {/* Right Section - Auth, Language & CTA */}
+        {/* Right Section - Notifications, Auth, Language & CTA */}
         <div className="flex items-center gap-2">
+          {/* Notification Center */}
+          <NotificationCenter />
+
           {/* Language Switcher */}
           <LanguageSwitcher />
 
