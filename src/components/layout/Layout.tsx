@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
+import FAQChatbot from "@/components/FAQChatbot";
 
 interface LayoutProps {
   children: ReactNode;
@@ -13,6 +14,7 @@ export function Layout({ children, showFooter = true }: LayoutProps) {
       <Header />
       <main className="flex-1 w-full overflow-x-hidden">{children}</main>
       {showFooter && <Footer />}
+      <FAQChatbot />
     </div>
   );
 }
