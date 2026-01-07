@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Scale, Shield, AlertTriangle } from "lucide-react";
+import { Scale, Shield, AlertTriangle, ExternalLink } from "lucide-react";
 
 export function Footer() {
   return (
@@ -64,31 +64,87 @@ export function Footer() {
                   Law Explorer
                 </Link>
               </li>
+              <li>
+                <Link to="/find-lawyer" className="text-muted-foreground hover:text-foreground transition-colors">
+                  Find a Lawyer
+                </Link>
+              </li>
+              <li>
+                <Link to="/news" className="text-muted-foreground hover:text-foreground transition-colors">
+                  Legal News
+                </Link>
+              </li>
             </ul>
           </div>
 
-          {/* Legal */}
+          {/* Legal Resources */}
           <div>
             <h4 className="font-display font-semibold mb-4">Legal Resources</h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+                <a 
+                  href="https://legislative.gov.in/constitution-of-india" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
+                >
                   Constitution of India
+                  <ExternalLink className="h-3 w-3" />
                 </a>
               </li>
               <li>
-                <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Indian Penal Code
+                <a 
+                  href="https://www.indiacode.nic.in/handle/123456789/2263" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
+                >
+                  Bharatiya Nyaya Sanhita
+                  <ExternalLink className="h-3 w-3" />
                 </a>
               </li>
               <li>
-                <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Consumer Protection Act
+                <a 
+                  href="https://consumerhelpline.gov.in/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
+                >
+                  Consumer Helpline
+                  <ExternalLink className="h-3 w-3" />
                 </a>
               </li>
               <li>
-                <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Right to Information
+                <a 
+                  href="https://rtionline.gov.in/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
+                >
+                  RTI Online Portal
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="https://main.sci.gov.in/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
+                >
+                  Supreme Court of India
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="https://nalsa.gov.in/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
+                >
+                  Free Legal Aid (NALSA)
+                  <ExternalLink className="h-3 w-3" />
                 </a>
               </li>
             </ul>
@@ -96,11 +152,11 @@ export function Footer() {
         </div>
 
         <div className="border-t border-border mt-8 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
-          <p>© 2024 NyayaSahay. All rights reserved.</p>
+          <p>© 2026 NyayaSahay. All rights reserved.</p>
           <div className="flex gap-6">
-            <a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-foreground transition-colors">Terms of Service</a>
-            <a href="#" className="hover:text-foreground transition-colors">Contact</a>
+            <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-foreground transition-colors">Terms of Service</Link>
+            <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
           </div>
         </div>
       </div>

@@ -15,6 +15,9 @@ import Auth from "./pages/Auth";
 import CaseTracking from "./pages/CaseTracking";
 import FindLawyer from "./pages/FindLawyer";
 import LegalNews from "./pages/LegalNews";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
+import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -38,6 +41,9 @@ const App = () => (
             <Route path="/cases" element={<CaseTracking />} />
             <Route path="/find-lawyer" element={<FindLawyer />} />
             <Route path="/news" element={<LegalNews />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<TermsOfService />} />
+            <Route path="/contact" element={<Contact />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
