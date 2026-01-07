@@ -185,13 +185,36 @@ export default function LegalNews() {
         setIsLoading(true);
       }
 
+      // Get the current session for authentication
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session?.access_token) {
+        // User not logged in - show empty state or cached content
+        setNews([]);
+        setIsLoading(false);
+        setIsRefreshing(false);
+        return;
+      }
+
       const response = await fetch(NEWS_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({}),
       });
+
+      if (response.status === 401) {
+        // Not authenticated
+        toast({
+          title: "Authentication Required",
+          description: "Please sign in to view legal news.",
+          variant: "destructive",
+        });
+        setNews([]);
+        return;
+      }
 
       if (!response.ok) {
         throw new Error("Failed to fetch news");
@@ -215,7 +238,7 @@ export default function LegalNews() {
       console.error("Error fetching news:", error);
       toast({
         title: "Error",
-        description: "Failed to load live news. Showing cached content.",
+        description: "Failed to load live news. Please try again.",
         variant: "destructive",
       });
     } finally {

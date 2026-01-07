@@ -103,6 +103,13 @@ export type Database = {
             referencedRelation: "lawyers"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "cases_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers_directory"
+            referencedColumns: ["id"]
+          },
         ]
       }
       chat_messages: {
@@ -316,7 +323,57 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      lawyers_directory: {
+        Row: {
+          avatar_url: string | null
+          bar_council_id: string | null
+          bio: string | null
+          cases_handled: number | null
+          created_at: string | null
+          experience_years: number | null
+          hourly_rate: number | null
+          id: string | null
+          is_available: boolean | null
+          location: string | null
+          name: string | null
+          practice_areas: Database["public"]["Enums"]["practice_area"][] | null
+          rating: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          bar_council_id?: string | null
+          bio?: string | null
+          cases_handled?: number | null
+          created_at?: string | null
+          experience_years?: number | null
+          hourly_rate?: number | null
+          id?: string | null
+          is_available?: boolean | null
+          location?: string | null
+          name?: string | null
+          practice_areas?: Database["public"]["Enums"]["practice_area"][] | null
+          rating?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          bar_council_id?: string | null
+          bio?: string | null
+          cases_handled?: number | null
+          created_at?: string | null
+          experience_years?: number | null
+          hourly_rate?: number | null
+          id?: string | null
+          is_available?: boolean | null
+          location?: string | null
+          name?: string | null
+          practice_areas?: Database["public"]["Enums"]["practice_area"][] | null
+          rating?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
