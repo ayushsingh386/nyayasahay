@@ -17,8 +17,6 @@ import {
   Star, 
   MapPin, 
   Briefcase, 
-  Phone, 
-  Mail, 
   IndianRupee,
   Award,
   Filter,
@@ -29,11 +27,10 @@ import {
 
 type PracticeArea = 'criminal' | 'civil' | 'family' | 'corporate' | 'property' | 'taxation' | 'labor' | 'constitutional' | 'intellectual_property' | 'immigration';
 
-interface Lawyer {
+// Directory view - excludes sensitive contact info (email, phone)
+interface LawyerDirectory {
   id: string;
   name: string;
-  email: string | null;
-  phone: string | null;
   practice_areas: PracticeArea[];
   experience_years: number;
   bar_council_id: string | null;
@@ -76,10 +73,10 @@ export default function FindLawyer() {
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const [lawyers, setLawyers] = useState<Lawyer[]>([]);
-  const [filteredLawyers, setFilteredLawyers] = useState<Lawyer[]>([]);
+  const [lawyers, setLawyers] = useState<LawyerDirectory[]>([]);
+  const [filteredLawyers, setFilteredLawyers] = useState<LawyerDirectory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedLawyer, setSelectedLawyer] = useState<Lawyer | null>(null);
+  const [selectedLawyer, setSelectedLawyer] = useState<LawyerDirectory | null>(null);
   
   const [filters, setFilters] = useState({
     search: '',
@@ -108,14 +105,15 @@ export default function FindLawyer() {
 
   const fetchLawyers = async () => {
     try {
+      // Use lawyers_directory view - excludes sensitive contact info (email, phone)
       const { data, error } = await supabase
-        .from('lawyers')
+        .from('lawyers_directory')
         .select('*')
         .eq('is_available', true)
         .order('rating', { ascending: false });
 
       if (error) throw error;
-      setLawyers(data || []);
+      setLawyers((data || []) as LawyerDirectory[]);
     } catch (error) {
       console.error('Error fetching lawyers:', error);
       toast({
@@ -458,36 +456,21 @@ export default function FindLawyer() {
                         </div>
 
                         <div className="pt-4 border-t space-y-2">
-                          <h4 className="font-semibold">Contact</h4>
-                          {lawyer.email && (
-                            <a
-                              href={`mailto:${lawyer.email}`}
-                              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                            >
-                              <Mail className="h-4 w-4" />
-                              {lawyer.email}
-                            </a>
-                          )}
-                          {lawyer.phone && (
-                            <a
-                              href={`tel:${lawyer.phone}`}
-                              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                            >
-                              <Phone className="h-4 w-4" />
-                              {lawyer.phone}
-                            </a>
-                          )}
+                          <h4 className="font-semibold">Location</h4>
                           {lawyer.location && (
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                               <MapPin className="h-4 w-4" />
                               {lawyer.location}
                             </div>
                           )}
+                          <p className="text-xs text-muted-foreground mt-2">
+                            Contact information is available after initiating a case consultation.
+                          </p>
                         </div>
 
                         <Button className="w-full bg-gold hover:bg-gold-dark text-navy">
-                          <Phone className="h-4 w-4 mr-2" />
-                          Contact Lawyer
+                          <UserCheck className="h-4 w-4 mr-2" />
+                          Request Consultation
                         </Button>
                       </div>
                     </DialogContent>

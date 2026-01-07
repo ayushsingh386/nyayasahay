@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,6 +15,14 @@ interface NewsItem {
   source: string;
   url?: string;
   isBreaking?: boolean;
+}
+
+// Valid categories for input validation
+const VALID_CATEGORIES = ['all', 'supreme_court', 'high_court', 'legislation', 'policy'] as const;
+type CategoryFilter = typeof VALID_CATEGORIES[number];
+
+function isValidCategory(value: unknown): value is CategoryFilter {
+  return typeof value === 'string' && VALID_CATEGORIES.includes(value as CategoryFilter);
 }
 
 function categorizeNews(title: string, summary: string): NewsItem['category'] {
@@ -62,23 +71,70 @@ serve(async (req) => {
   }
 
   try {
-    const PERPLEXITY_API_KEY = Deno.env.get("PERPLEXITY_API_KEY");
-    
-    if (!PERPLEXITY_API_KEY) {
-      console.error("PERPLEXITY_API_KEY is not configured");
-      throw new Error("PERPLEXITY_API_KEY is not configured");
+    // 1. Verify authentication
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader?.startsWith('Bearer ')) {
+      return new Response(JSON.stringify({ error: 'Unauthorized - Please log in to access news' }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
-    // Parse optional category filter from request
-    let categoryFilter = 'all';
+    // 2. Verify token with Supabase
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
+    
+    if (!supabaseUrl || !supabaseAnonKey) {
+      console.error("Supabase configuration missing");
+      return new Response(JSON.stringify({ error: 'Server configuration error' }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabaseClient = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } }
+    });
+
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    
+    if (userError || !user) {
+      return new Response(JSON.stringify({ error: 'Invalid or expired token' }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // 3. Validate input - category filter
+    let categoryFilter: CategoryFilter = 'all';
     try {
       const body = await req.json();
-      categoryFilter = body.category || 'all';
+      if (body.category !== undefined) {
+        if (!isValidCategory(body.category)) {
+          return new Response(JSON.stringify({ 
+            error: 'Invalid category. Must be one of: ' + VALID_CATEGORIES.join(', ') 
+          }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        categoryFilter = body.category;
+      }
     } catch {
       // No body or invalid JSON, use default
     }
 
-    console.log("Fetching Indian legal news, category:", categoryFilter);
+    const PERPLEXITY_API_KEY = Deno.env.get("PERPLEXITY_API_KEY");
+    
+    if (!PERPLEXITY_API_KEY) {
+      console.error("PERPLEXITY_API_KEY is not configured");
+      return new Response(JSON.stringify({ error: 'News service not configured' }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    console.log("Fetching Indian legal news for user:", user.id, "category:", categoryFilter);
 
     // Build search query based on category
     let searchQuery = "Latest Indian legal news updates today including Supreme Court judgments, High Court rulings, new legislation, legal policy changes, and important legal developments in India";
@@ -135,7 +191,10 @@ Return ONLY valid JSON array, no other text. Example:
     if (!response.ok) {
       const errorText = await response.text();
       console.error("Perplexity API error:", response.status, errorText);
-      throw new Error(`Perplexity API error: ${response.status}`);
+      return new Response(JSON.stringify({ error: 'Failed to fetch news' }), {
+        status: 502,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const data = await response.json();
@@ -177,7 +236,7 @@ Return ONLY valid JSON array, no other text. Example:
       }];
     }
 
-    console.log(`Returning ${newsItems.length} news items`);
+    console.log(`Returning ${newsItems.length} news items for user:`, user.id);
 
     return new Response(JSON.stringify({ 
       news: newsItems,
@@ -190,7 +249,7 @@ Return ONLY valid JSON array, no other text. Example:
   } catch (error) {
     console.error("Error in legal-news function:", error);
     return new Response(JSON.stringify({ 
-      error: error instanceof Error ? error.message : "Unknown error",
+      error: 'An unexpected error occurred',
       news: []
     }), {
       status: 500,
