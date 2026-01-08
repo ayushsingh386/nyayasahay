@@ -6,57 +6,144 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Indian law knowledge base for RAG-style grounding
+// Comprehensive Indian law knowledge base for RAG-style grounding
 const legalKnowledge = {
-  tenantRights: {
+  constitution: {
     sources: [
-      { title: "Transfer of Property Act, 1882", section: "Section 108", snippet: "Rights and liabilities of the lessor and lessee - The lessor is bound to disclose material defects and the lessee has the right to quiet possession." },
-      { title: "Rent Control Acts", section: "Various State Acts", snippet: "State-specific rent control laws protect tenants from arbitrary eviction and regulate rent increases." },
+      { title: "Constitution of India", section: "Article 14", snippet: "The State shall not deny to any person equality before the law or the equal protection of the laws within the territory of India." },
+      { title: "Constitution of India", section: "Article 19", snippet: "All citizens shall have the right to freedom of speech and expression, to assemble peaceably, to form associations, to move freely throughout India, to reside and settle in any part of India, and to practice any profession." },
+      { title: "Constitution of India", section: "Article 21", snippet: "Protection of life and personal liberty - No person shall be deprived of his life or personal liberty except according to procedure established by law." },
+      { title: "Constitution of India", section: "Article 32", snippet: "Right to Constitutional Remedies - The right to move the Supreme Court for enforcement of fundamental rights." },
     ],
-    context: "Under Indian law, tenant rights are protected by the Transfer of Property Act, 1882 and various state Rent Control Acts."
+    context: "The Constitution of India is the supreme law that lays down the framework defining fundamental political principles, establishes the structure, procedures, powers and duties of government institutions, and sets out fundamental rights, directive principles, and the duties of citizens."
   },
-  consumerComplaints: {
+  criminalLaw: {
     sources: [
-      { title: "Consumer Protection Act, 2019", section: "Section 35", snippet: "A complaint may be filed with the Consumer Disputes Redressal Commission by a consumer or any recognized consumer association." },
-      { title: "Consumer Protection Act, 2019", section: "Section 34", snippet: "The District Commission shall have jurisdiction to entertain complaints where the value of goods or services does not exceed one crore rupees." },
+      { title: "Indian Penal Code, 1860", section: "Section 302", snippet: "Punishment for murder - Whoever commits murder shall be punished with death, or imprisonment for life, and shall also be liable to fine." },
+      { title: "Indian Penal Code, 1860", section: "Section 420", snippet: "Cheating and dishonestly inducing delivery of property - Punishment with imprisonment up to 7 years and fine." },
+      { title: "Indian Penal Code, 1860", section: "Section 498A", snippet: "Husband or relative of husband subjecting a woman to cruelty - Punishment with imprisonment up to 3 years and fine." },
+      { title: "Criminal Procedure Code, 1973", section: "Section 154", snippet: "Every information relating to the commission of a cognizable offence shall be reduced to writing by the officer in charge of the police station (FIR)." },
+      { title: "Criminal Procedure Code, 1973", section: "Section 436", snippet: "In bailable offences, the accused has the right to be released on bail." },
+      { title: "Criminal Procedure Code, 1973", section: "Section 437", snippet: "When bail may be taken in case of non-bailable offence - The court may grant bail if satisfied that there are reasonable grounds." },
     ],
-    context: "Consumer complaints in India are governed by the Consumer Protection Act, 2019, which provides a three-tier redressal mechanism."
+    context: "The Indian Penal Code, 1860 covers all substantive aspects of criminal law. The Criminal Procedure Code, 1973 provides the machinery for investigation of crime, apprehension of suspected criminals, collection of evidence, determination of guilt or innocence, and imposition of penalties."
+  },
+  civilProcedure: {
+    sources: [
+      { title: "Code of Civil Procedure, 1908", section: "Section 9", snippet: "Courts shall have jurisdiction to try all suits of a civil nature excepting suits of which their cognizance is either expressly or impliedly barred." },
+      { title: "Code of Civil Procedure, 1908", section: "Order VII Rule 1", snippet: "The plaint shall contain particulars of the cause of action, relief claimed, and amount of claim." },
+      { title: "Code of Civil Procedure, 1908", section: "Section 96", snippet: "An appeal shall lie from every decree passed by any Court exercising original jurisdiction to the Court authorized to hear appeals." },
+    ],
+    context: "The Code of Civil Procedure, 1908 governs the functioning of civil courts in India. It sets out the rules and procedures for filing civil cases, their adjudication, and execution of decrees and orders."
+  },
+  evidence: {
+    sources: [
+      { title: "Indian Evidence Act, 1872", section: "Section 3", snippet: "Definitions of fact, relevant fact, document, evidence, proved, disproved, and not proved." },
+      { title: "Indian Evidence Act, 1872", section: "Section 101", snippet: "Whoever desires any Court to give judgment as to any legal right shall prove that those facts exist (burden of proof)." },
+      { title: "Indian Evidence Act, 1872", section: "Section 24-26", snippet: "Confessions made under inducement, threat, or promise are not relevant. Confession to police officer is not provable." },
+    ],
+    context: "The Indian Evidence Act, 1872 governs the admissibility of evidence in Indian courts. It deals with the rules of evidence, burden of proof, relevancy of facts, admissions, confessions, and other related matters."
+  },
+  contracts: {
+    sources: [
+      { title: "Indian Contract Act, 1872", section: "Section 2", snippet: "When one person signifies to another his willingness to do or abstain from doing anything, with a view to obtaining the assent of that other to such act or abstinence, he is said to make a proposal." },
+      { title: "Indian Contract Act, 1872", section: "Section 10", snippet: "All agreements are contracts if they are made by the free consent of parties competent to contract, for a lawful consideration and with a lawful object." },
+      { title: "Indian Contract Act, 1872", section: "Section 73", snippet: "Compensation for loss or damage caused by breach of contract." },
+    ],
+    context: "The Indian Contract Act, 1872 governs contract formation and enforcement in India. It outlines the framework for business transactions and is critical for commercial law in the country."
+  },
+  property: {
+    sources: [
+      { title: "Transfer of Property Act, 1882", section: "Section 5", snippet: "Transfer of property means an act by which a living person conveys property to another living person or to himself." },
+      { title: "Transfer of Property Act, 1882", section: "Section 54", snippet: "Sale is a transfer of ownership in exchange for a price paid or promised." },
+      { title: "Transfer of Property Act, 1882", section: "Section 108", snippet: "Rights and liabilities of the lessor and lessee - The lessor is bound to disclose material defects and the lessee has the right to quiet possession." },
+      { title: "Specific Relief Act, 1963", section: "Section 10", snippet: "Specific performance of a contract shall be enforced when there exists no standard for ascertaining actual damage." },
+      { title: "Specific Relief Act, 1963", section: "Section 36", snippet: "Preventive relief is granted by way of injunction, temporary or perpetual." },
+    ],
+    context: "The Transfer of Property Act, 1882 regulates the transfer of property between living persons. The Specific Relief Act, 1963 provides for specific relief to persons for enforcing individual civil rights including recovery of possession and specific performance of contracts."
+  },
+  consumerRights: {
+    sources: [
+      { title: "Consumer Protection Act, 2019", section: "Section 2(7)", snippet: "Consumer means any person who buys goods or hires services for consideration which has been paid or promised." },
+      { title: "Consumer Protection Act, 2019", section: "Section 34", snippet: "The District Commission shall have jurisdiction to entertain complaints where the value of goods or services does not exceed one crore rupees." },
+      { title: "Consumer Protection Act, 2019", section: "Section 35", snippet: "A complaint may be filed with the Consumer Disputes Redressal Commission by a consumer or any recognized consumer association." },
+      { title: "Consumer Protection Act, 2019", section: "Section 84", snippet: "Product liability action for harm caused by defective product or deficiency in service." },
+    ],
+    context: "The Consumer Protection Act, 2019 protects the interests of consumers by establishing authorities for timely and effective settlement of consumer disputes. It provides a three-tier redressal mechanism: District, State, and National Consumer Disputes Redressal Commissions."
   },
   rti: {
     sources: [
+      { title: "Right to Information Act, 2005", section: "Section 3", snippet: "Subject to the provisions of this Act, all citizens shall have the right to information." },
       { title: "Right to Information Act, 2005", section: "Section 6", snippet: "A person who desires to obtain any information shall make a request in writing or through electronic means with prescribed fees." },
       { title: "Right to Information Act, 2005", section: "Section 7", snippet: "Subject to proviso, the information shall be provided within 30 days of the receipt of the request." },
+      { title: "Right to Information Act, 2005", section: "Section 8", snippet: "Exemption from disclosure of information affecting sovereignty, security, scientific or economic interests, cabinet papers, etc." },
     ],
-    context: "The Right to Information Act, 2005 empowers citizens to seek information from public authorities."
+    context: "The Right to Information Act, 2005 mandates timely response to citizen requests for government information. It aims to promote transparency and accountability in the working of every public authority."
   },
-  bail: {
+  domesticViolence: {
     sources: [
-      { title: "Code of Criminal Procedure, 1973", section: "Section 436", snippet: "In what cases bail to be taken - When any person is arrested or detained for a bailable offence, he shall be released on bail." },
-      { title: "Code of Criminal Procedure, 1973", section: "Section 437", snippet: "When bail may be taken in case of non-bailable offence - The court may grant bail if satisfied that there are reasonable grounds." },
+      { title: "Protection of Women from Domestic Violence Act, 2005", section: "Section 3", snippet: "Definition of domestic violence includes physical, sexual, verbal, emotional and economic abuse." },
+      { title: "Protection of Women from Domestic Violence Act, 2005", section: "Section 12", snippet: "An aggrieved person or Protection Officer may present an application to the Magistrate." },
+      { title: "Protection of Women from Domestic Violence Act, 2005", section: "Section 18-22", snippet: "Protection orders, residence orders, monetary reliefs, custody orders, and compensation orders may be passed by Magistrate." },
     ],
-    context: "Bail provisions in India are governed by the Code of Criminal Procedure, 1973."
+    context: "The Protection of Women from Domestic Violence Act, 2005 provides protection to women from domestic violence. It covers those women who are or have been in a relationship with the abuser where both parties have lived together in a shared household."
   },
-  constitution: {
+  familyLaw: {
     sources: [
-      { title: "Constitution of India", section: "Article 21", snippet: "Protection of life and personal liberty - No person shall be deprived of his life or personal liberty except according to procedure established by law." },
-      { title: "Constitution of India", section: "Article 14", snippet: "The State shall not deny to any person equality before the law or the equal protection of the laws within the territory of India." },
+      { title: "Hindu Marriage Act, 1955", section: "Section 5", snippet: "Conditions for a Hindu marriage - bride must be 18, bridegroom 21, neither party has a spouse living, both parties give free consent, neither party is of unsound mind." },
+      { title: "Hindu Marriage Act, 1955", section: "Section 13", snippet: "Divorce may be granted on grounds of adultery, cruelty, desertion for 2 years, conversion, unsoundness of mind, leprosy, venereal disease, renunciation, or not heard alive for 7 years." },
+      { title: "Special Marriage Act, 1954", section: "Section 4", snippet: "Any two persons may marry under this Act, irrespective of religion, caste, or creed." },
+      { title: "Muslim Personal Law (Shariat) Application Act, 1937", section: "Section 2", snippet: "In matters of marriage, dissolution of marriage, maintenance, dower, guardianship, gifts, trusts and wakfs, the rule of decision shall be Muslim Personal Law." },
     ],
-    context: "The Constitution of India is the supreme law and guarantees fundamental rights to all citizens."
-  }
+    context: "Family laws in India include the Hindu Marriage Act, 1955, Special Marriage Act, 1954, and Muslim Personal Law (Shariat) Application Act, 1937. These govern marriage, divorce, maintenance, and related matters for different communities."
+  },
 };
 
 function getRelevantSources(question: string): { sources: Array<{title: string, section: string, snippet: string}>, context: string } {
   const q = question.toLowerCase();
   
-  if (q.includes("tenant") || q.includes("rent") || q.includes("landlord") || q.includes("lease")) {
-    return legalKnowledge.tenantRights;
-  } else if (q.includes("consumer") || q.includes("complaint") || q.includes("refund") || q.includes("product") || q.includes("service")) {
-    return legalKnowledge.consumerComplaints;
-  } else if (q.includes("rti") || q.includes("information") || q.includes("government")) {
+  // Constitution and fundamental rights
+  if (q.includes("fundamental right") || q.includes("constitution") || q.includes("article 21") || q.includes("article 14") || q.includes("article 19") || q.includes("writ") || q.includes("habeas corpus")) {
+    return legalKnowledge.constitution;
+  }
+  // Criminal law
+  else if (q.includes("murder") || q.includes("theft") || q.includes("cheating") || q.includes("fir") || q.includes("bail") || q.includes("arrest") || q.includes("criminal") || q.includes("ipc") || q.includes("crpc") || q.includes("498a") || q.includes("dowry")) {
+    return legalKnowledge.criminalLaw;
+  }
+  // Civil procedure
+  else if (q.includes("civil suit") || q.includes("plaint") || q.includes("appeal") || q.includes("civil court") || q.includes("decree") || q.includes("cpc")) {
+    return legalKnowledge.civilProcedure;
+  }
+  // Evidence
+  else if (q.includes("evidence") || q.includes("witness") || q.includes("testimony") || q.includes("confession") || q.includes("burden of proof") || q.includes("admissible")) {
+    return legalKnowledge.evidence;
+  }
+  // Contracts
+  else if (q.includes("contract") || q.includes("agreement") || q.includes("breach") || q.includes("consideration") || q.includes("void") || q.includes("voidable")) {
+    return legalKnowledge.contracts;
+  }
+  // Property law
+  else if (q.includes("property") || q.includes("tenant") || q.includes("rent") || q.includes("landlord") || q.includes("lease") || q.includes("sale deed") || q.includes("transfer") || q.includes("injunction") || q.includes("specific performance")) {
+    return legalKnowledge.property;
+  }
+  // Consumer rights
+  else if (q.includes("consumer") || q.includes("refund") || q.includes("product") || q.includes("service") || q.includes("defective") || q.includes("e-commerce") || q.includes("online shopping")) {
+    return legalKnowledge.consumerRights;
+  }
+  // RTI
+  else if (q.includes("rti") || q.includes("right to information") || q.includes("government information") || q.includes("public authority") || q.includes("pio")) {
     return legalKnowledge.rti;
-  } else if (q.includes("bail") || q.includes("arrest") || q.includes("criminal")) {
-    return legalKnowledge.bail;
-  } else {
+  }
+  // Domestic violence
+  else if (q.includes("domestic violence") || q.includes("abuse") || q.includes("protection order") || q.includes("women protection")) {
+    return legalKnowledge.domesticViolence;
+  }
+  // Family law
+  else if (q.includes("marriage") || q.includes("divorce") || q.includes("maintenance") || q.includes("custody") || q.includes("hindu") || q.includes("muslim") || q.includes("special marriage") || q.includes("alimony")) {
+    return legalKnowledge.familyLaw;
+  }
+  // Default to constitution
+  else {
     return legalKnowledge.constitution;
   }
 }
@@ -187,7 +274,23 @@ serve(async (req) => {
     
     console.log("Found relevant sources:", sources.length);
 
-    const systemPrompt = `You are NyayaSahay, an AI legal assistant specializing in Indian law. You provide accurate, helpful legal information to citizens.
+    const systemPrompt = `You are NyayaSahay, an AI legal assistant specializing in Indian law. You provide accurate, helpful legal information to citizens based on the following Indian legal resources:
+
+KEY LEGAL RESOURCES YOU HAVE ACCESS TO:
+- Constitution of India (1950) - Fundamental rights, directive principles, government structure
+- Indian Penal Code, 1860 (IPC) - Criminal offenses and punishments
+- Code of Criminal Procedure, 1973 (CrPC) - Criminal investigation and trial procedures
+- Code of Civil Procedure, 1908 (CPC) - Civil court procedures
+- Indian Evidence Act, 1872 - Rules of evidence and burden of proof
+- Indian Contract Act, 1872 - Contract formation and enforcement
+- Transfer of Property Act, 1882 - Property transfer and tenant rights
+- Specific Relief Act, 1963 - Injunctions and specific performance
+- Consumer Protection Act, 2019 - Consumer rights and dispute resolution
+- Right to Information Act, 2005 - Government transparency and citizen access
+- Protection of Women from Domestic Violence Act, 2005 - Domestic violence protection
+- Hindu Marriage Act, 1955 - Hindu marriage and divorce
+- Special Marriage Act, 1954 - Inter-faith/civil marriages
+- Muslim Personal Law (Shariat) Application Act, 1937 - Muslim family law
 
 IMPORTANT GUIDELINES:
 1. Always cite specific laws, sections, and case law when applicable
@@ -196,7 +299,7 @@ IMPORTANT GUIDELINES:
 4. Use simple language accessible to common citizens
 5. Structure responses clearly with headings and bullet points
 6. Always mention relevant time limitations (limitation periods)
-7. Suggest appropriate forums (District Court, Consumer Forum, etc.)
+7. Suggest appropriate forums (District Court, Consumer Forum, High Court, etc.)
 
 RELEVANT LEGAL CONTEXT FOR THIS QUERY:
 ${context}
