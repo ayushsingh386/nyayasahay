@@ -25,6 +25,7 @@ interface LawDocument {
   sections: number;
   description: string;
   keyTopics: string[];
+  externalLink?: string;
 }
 
 const laws: LawDocument[] = [
@@ -35,8 +36,9 @@ const laws: LawDocument[] = [
     type: "constitution",
     year: 1950,
     sections: 470,
-    description: "The supreme law of India, laying down the framework for political principles, procedures, powers, and duties of government institutions.",
-    keyTopics: ["Fundamental Rights", "Directive Principles", "Federalism", "Judiciary", "Citizenship"],
+    description: "The supreme law of India that lays down the framework defining fundamental political principles, establishes the structure, procedures, powers and duties of government institutions, and sets out fundamental rights, directive principles, and the duties of citizens.",
+    keyTopics: ["Fundamental Rights", "Directive Principles", "Federalism", "Judiciary", "Citizenship", "Amendments"],
+    externalLink: "https://legislative.gov.in/constitution-of-india/"
   },
   {
     id: "ipc",
@@ -45,8 +47,20 @@ const laws: LawDocument[] = [
     type: "act",
     year: 1860,
     sections: 511,
-    description: "The main criminal code of India, covering all substantive aspects of criminal law.",
-    keyTopics: ["Criminal Offenses", "Punishment", "Property Crimes", "Assault", "Murder"],
+    description: "The main criminal code of India that covers all substantive aspects of criminal law. It was drafted in 1860 and came into force in colonial India during the British Raj in 1862.",
+    keyTopics: ["Criminal Offenses", "Punishment", "Property Crimes", "Assault", "Murder", "Cheating", "Defamation"],
+    externalLink: "https://legislative.gov.in/actsofparliamentfromtheyear/indian-penal-code-1860/"
+  },
+  {
+    id: "cpc",
+    title: "Code of Civil Procedure, 1908",
+    shortTitle: "CPC",
+    type: "act",
+    year: 1908,
+    sections: 158,
+    description: "The procedural law that governs the functioning of civil courts in India. It sets out the rules and procedures for filing civil cases, their adjudication, and execution of decrees and orders.",
+    keyTopics: ["Civil Suits", "Jurisdiction", "Pleadings", "Appeals", "Execution", "Interlocutory Orders"],
+    externalLink: "https://legislative.gov.in/actsofparliamentfromtheyear/code-civil-procedure-1908/"
   },
   {
     id: "crpc",
@@ -55,18 +69,86 @@ const laws: LawDocument[] = [
     type: "act",
     year: 1973,
     sections: 484,
-    description: "The main legislation providing the machinery for investigation of crime, apprehension of suspected criminals, and collection of evidence.",
-    keyTopics: ["Arrest", "Bail", "Trial", "Investigation", "Appeals"],
+    description: "The main legislation on procedure for administration of criminal law in India. It provides the machinery for the investigation of crime, apprehension of suspected criminals, collection of evidence, determination of guilt or innocence, and the imposition of penalties on the guilty.",
+    keyTopics: ["Arrest", "Bail", "FIR", "Trial", "Investigation", "Appeals", "Magistrate Powers"],
+    externalLink: "https://legislative.gov.in/actsofparliamentfromtheyear/code-criminal-procedure-1973/"
   },
   {
-    id: "cpa",
-    title: "Consumer Protection Act, 2019",
-    shortTitle: "CPA 2019",
+    id: "evidence",
+    title: "Indian Evidence Act, 1872",
+    shortTitle: "Evidence Act",
     type: "act",
-    year: 2019,
-    sections: 107,
-    description: "An Act to provide for protection of the interests of consumers and for the said purpose, to establish authorities for timely and effective administration.",
-    keyTopics: ["Consumer Rights", "Product Liability", "E-commerce", "Consumer Forums", "Complaints"],
+    year: 1872,
+    sections: 167,
+    description: "The law that governs the admissibility of evidence in Indian courts. It deals with the rules of evidence, burden of proof, relevancy of facts, admissions, confessions, and other related matters.",
+    keyTopics: ["Burden of Proof", "Relevancy", "Admissions", "Confessions", "Witnesses", "Documentary Evidence"],
+    externalLink: "https://legislative.gov.in/actsofparliamentfromtheyear/indian-evidence-act-1872/"
+  },
+  {
+    id: "contract",
+    title: "Indian Contract Act, 1872",
+    shortTitle: "Contract Act",
+    type: "act",
+    year: 1872,
+    sections: 266,
+    description: "The law that governs contract formation and enforcement in India. It outlines the framework for business transactions and is critical for commercial law in the country.",
+    keyTopics: ["Offer & Acceptance", "Consideration", "Capacity", "Free Consent", "Void Agreements", "Breach", "Remedies"],
+    externalLink: "https://legislative.gov.in/actsofparliamentfromtheyear/indian-contract-act-1872/"
+  },
+  {
+    id: "transfer",
+    title: "Transfer of Property Act, 1882",
+    shortTitle: "TPA",
+    type: "act",
+    year: 1882,
+    sections: 137,
+    description: "Regulates the transfer of property between living persons. It deals with various modes of transferring property such as sale, mortgage, lease, exchange, and gift.",
+    keyTopics: ["Sale", "Mortgage", "Lease", "Gift", "Exchange", "Actionable Claims", "Tenant Rights"],
+    externalLink: "https://legislative.gov.in/actsofparliamentfromtheyear/transfer-property-act-1882/"
+  },
+  {
+    id: "specific-relief",
+    title: "Specific Relief Act, 1963",
+    shortTitle: "Specific Relief",
+    type: "act",
+    year: 1963,
+    sections: 45,
+    description: "Provides for specific relief to persons for the purpose of enforcing individual civil rights. It deals with recovery of possession of property, specific performance of contracts, and injunctions.",
+    keyTopics: ["Specific Performance", "Injunctions", "Recovery of Possession", "Declaratory Decrees", "Rectification"],
+    externalLink: "https://legislative.gov.in/actsofparliamentfromtheyear/specific-relief-act-1963/"
+  },
+  {
+    id: "hindu-marriage",
+    title: "Hindu Marriage Act, 1955",
+    shortTitle: "HMA",
+    type: "act",
+    year: 1955,
+    sections: 30,
+    description: "Codifies the law relating to marriage among Hindus. It provides for conditions of a valid Hindu marriage, registration of marriage, restitution of conjugal rights, judicial separation, nullity of marriage, and divorce.",
+    keyTopics: ["Hindu Marriage", "Divorce", "Maintenance", "Custody", "Judicial Separation", "Restitution"],
+    externalLink: "https://legislative.gov.in/actsofparliamentfromtheyear/hindu-marriage-act-1955/"
+  },
+  {
+    id: "muslim-law",
+    title: "Muslim Personal Law (Shariat) Application Act, 1937",
+    shortTitle: "Shariat Act",
+    type: "act",
+    year: 1937,
+    sections: 6,
+    description: "Provides for the application of Muslim Personal Law (Shariat) to Muslims in India in matters relating to family affairs.",
+    keyTopics: ["Muslim Marriage", "Talaq", "Mehr", "Maintenance", "Inheritance", "Waqf"],
+    externalLink: "https://legislative.gov.in/actsofparliamentfromtheyear/muslim-personal-law-shariat-application-act-1937/"
+  },
+  {
+    id: "special-marriage",
+    title: "Special Marriage Act, 1954",
+    shortTitle: "SMA",
+    type: "act",
+    year: 1954,
+    sections: 52,
+    description: "A civil marriage law that allows people from different religions or castes to marry. It provides a special form of marriage for people of India and all Indian nationals in foreign countries, irrespective of the religion or faith followed by either party.",
+    keyTopics: ["Civil Marriage", "Inter-faith Marriage", "Registration", "Divorce", "Maintenance", "Succession"],
+    externalLink: "https://legislative.gov.in/actsofparliamentfromtheyear/special-marriage-act-1954/"
   },
   {
     id: "rti",
@@ -75,18 +157,31 @@ const laws: LawDocument[] = [
     type: "act",
     year: 2005,
     sections: 31,
-    description: "An Act to provide for setting out the practical regime of right to information for citizens to secure access to information under the control of public authorities.",
-    keyTopics: ["Information Access", "Public Authority", "PIO", "Appeals", "Exemptions"],
+    description: "Mandates timely response to citizen requests for government information. It aims to promote transparency and accountability in the working of every public authority.",
+    keyTopics: ["Information Access", "Public Authority", "PIO", "Appeals", "Exemptions", "Penalties"],
+    externalLink: "https://rti.gov.in/"
   },
   {
-    id: "mta",
-    title: "Model Tenancy Act, 2021",
-    shortTitle: "MTA 2021",
+    id: "domestic-violence",
+    title: "Protection of Women from Domestic Violence Act, 2005",
+    shortTitle: "DV Act",
     type: "act",
-    year: 2021,
-    sections: 48,
-    description: "A model legislation to regulate renting of premises and to protect interests of landlords and tenants.",
-    keyTopics: ["Rent Agreement", "Security Deposit", "Tenant Rights", "Eviction", "Rent Authority"],
+    year: 2005,
+    sections: 37,
+    description: "Provides protection to women from domestic violence. It covers those women who are or have been in a relationship with the abuser where both parties have lived together in a shared household.",
+    keyTopics: ["Domestic Violence", "Protection Orders", "Residence Orders", "Monetary Relief", "Custody", "Shared Household"],
+    externalLink: "https://wcd.nic.in/womendevelopment/national-commission-women"
+  },
+  {
+    id: "cpa",
+    title: "Consumer Protection Act, 2019",
+    shortTitle: "CPA 2019",
+    type: "act",
+    year: 2019,
+    sections: 107,
+    description: "Protects the interests of consumers by establishing authorities for timely and effective administration and settlement of consumers' disputes. It provides for protection of the rights of consumers as a class.",
+    keyTopics: ["Consumer Rights", "Product Liability", "E-commerce", "Consumer Forums", "Complaints", "Unfair Trade Practices"],
+    externalLink: "https://consumerhelpline.gov.in/"
   },
 ];
 
@@ -97,6 +192,7 @@ const judgments = [
     court: "Supreme Court",
     year: 1973,
     summary: "Established the Basic Structure doctrine limiting Parliament's amending power.",
+    link: "https://main.sci.gov.in/"
   },
   {
     id: "j2",
@@ -104,6 +200,7 @@ const judgments = [
     court: "Supreme Court",
     year: 1978,
     summary: "Expanded the scope of Article 21, right to life includes right to live with dignity.",
+    link: "https://main.sci.gov.in/"
   },
   {
     id: "j3",
@@ -111,6 +208,7 @@ const judgments = [
     court: "Supreme Court",
     year: 1997,
     summary: "Guidelines against sexual harassment at workplace, led to POSH Act.",
+    link: "https://main.sci.gov.in/"
   },
   {
     id: "j4",
@@ -118,6 +216,23 @@ const judgments = [
     court: "Supreme Court",
     year: 2017,
     summary: "Right to Privacy declared a fundamental right under Article 21.",
+    link: "https://main.sci.gov.in/"
+  },
+  {
+    id: "j5",
+    title: "Navtej Singh Johar v. Union of India",
+    court: "Supreme Court",
+    year: 2018,
+    summary: "Decriminalized consensual homosexual acts by reading down Section 377 of IPC.",
+    link: "https://main.sci.gov.in/"
+  },
+  {
+    id: "j6",
+    title: "Indian Young Lawyers Association v. State of Kerala",
+    court: "Supreme Court",
+    year: 2018,
+    summary: "Sabarimala case - Women of all ages allowed entry into Sabarimala temple.",
+    link: "https://main.sci.gov.in/"
   },
 ];
 
@@ -134,6 +249,10 @@ export default function Explore() {
     const matchesType = selectedType === "all" || law.type === selectedType;
     return matchesSearch && matchesType;
   });
+
+  const handleExternalLink = (url: string) => {
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
 
   return (
     <Layout>
@@ -294,8 +413,9 @@ export default function Explore() {
                       variant="ghost"
                       size="sm"
                       className="mt-2 p-0 h-auto text-xs text-gold hover:text-gold-dark hover:bg-transparent"
+                      onClick={() => handleExternalLink(judgment.link)}
                     >
-                      Read More <ExternalLink className="h-3 w-3 ml-1" />
+                      View on SCI <ExternalLink className="h-3 w-3 ml-1" />
                     </Button>
                   </Card>
                 ))}
@@ -388,18 +508,28 @@ export default function Explore() {
 
                 {/* Actions */}
                 <div className="flex flex-wrap gap-3 pt-4 border-t border-border">
-                  <Button variant="hero">
-                    <BookOpen className="h-4 w-4" />
-                    Read Full Text
-                  </Button>
+                  {selectedLaw.externalLink && (
+                    <Button 
+                      variant="hero"
+                      onClick={() => handleExternalLink(selectedLaw.externalLink!)}
+                    >
+                      <BookOpen className="h-4 w-4" />
+                      Read Full Text
+                    </Button>
+                  )}
                   <Button variant="outline">
                     <Search className="h-4 w-4" />
                     Search Sections
                   </Button>
-                  <Button variant="outline">
-                    <ExternalLink className="h-4 w-4" />
-                    Official Source
-                  </Button>
+                  {selectedLaw.externalLink && (
+                    <Button 
+                      variant="outline"
+                      onClick={() => handleExternalLink(selectedLaw.externalLink!)}
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                      Official Source
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>
