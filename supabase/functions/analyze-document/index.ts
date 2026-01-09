@@ -1,0 +1,218 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const { documentText, fileName } = await req.json();
+
+    if (!documentText) {
+      return new Response(
+        JSON.stringify({ error: "Document text is required" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) {
+      throw new Error("LOVABLE_API_KEY is not configured");
+    }
+
+    const systemPrompt = `You are an expert Indian legal document analyzer. Your task is to analyze legal documents and extract key information.
+
+For each document, you MUST provide:
+1. A comprehensive summary of the document (2-3 paragraphs)
+2. The document type (e.g., Contract, Agreement, Petition, Affidavit, Judgment, etc.)
+3. Key legal provisions and clauses with their implications
+4. All legal citations mentioned (Acts, Sections, Articles, Case Laws)
+5. Important dates and deadlines
+6. Parties involved and their roles
+7. Key obligations and rights
+8. Any potential legal risks or concerns
+9. Applicable Indian laws and statutes
+
+Reference these Indian laws when applicable:
+- Constitution of India
+- Indian Penal Code (IPC)
+- Code of Civil Procedure (CPC)
+- Criminal Procedure Code (CrPC)
+- Indian Evidence Act
+- Indian Contract Act
+- Transfer of Property Act
+- Specific Relief Act
+- Hindu Marriage Act
+- Muslim Personal Law (Shariat) Application Act
+- Special Marriage Act
+- Right to Information Act
+- Protection of Women from Domestic Violence Act
+- Consumer Protection Act
+
+Be thorough and precise in your analysis.`;
+
+    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { 
+            role: "user", 
+            content: `Analyze the following legal document titled "${fileName}":\n\n${documentText.substring(0, 50000)}` 
+          },
+        ],
+        tools: [
+          {
+            type: "function",
+            function: {
+              name: "extract_legal_analysis",
+              description: "Extract structured legal analysis from a document",
+              parameters: {
+                type: "object",
+                properties: {
+                  summary: { 
+                    type: "string", 
+                    description: "Comprehensive summary of the document (2-3 paragraphs)" 
+                  },
+                  documentType: { 
+                    type: "string", 
+                    description: "Type of legal document" 
+                  },
+                  keyProvisions: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        title: { type: "string", description: "Title of the provision/clause" },
+                        content: { type: "string", description: "Description of what this provision covers" },
+                        implications: { type: "string", description: "Legal implications of this provision" }
+                      },
+                      required: ["title", "content"]
+                    },
+                    description: "Key legal provisions and clauses"
+                  },
+                  citations: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        reference: { type: "string", description: "The citation (e.g., Section 302 IPC)" },
+                        context: { type: "string", description: "How it's used in the document" },
+                        lawName: { type: "string", description: "Full name of the law/act" }
+                      },
+                      required: ["reference", "lawName"]
+                    },
+                    description: "Legal citations found in the document"
+                  },
+                  parties: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        name: { type: "string", description: "Name or designation of the party" },
+                        role: { type: "string", description: "Role in the document (e.g., Plaintiff, Defendant, Lessor)" }
+                      },
+                      required: ["name", "role"]
+                    },
+                    description: "Parties mentioned in the document"
+                  },
+                  importantDates: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        date: { type: "string", description: "The date" },
+                        significance: { type: "string", description: "What this date represents" }
+                      },
+                      required: ["date", "significance"]
+                    },
+                    description: "Important dates and deadlines"
+                  },
+                  obligations: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        party: { type: "string", description: "Who has this obligation" },
+                        obligation: { type: "string", description: "Description of the obligation" }
+                      },
+                      required: ["party", "obligation"]
+                    },
+                    description: "Key obligations of parties"
+                  },
+                  risks: {
+                    type: "array",
+                    items: {
+                      type: "string",
+                      description: "A potential legal risk or concern"
+                    },
+                    description: "Potential legal risks or concerns"
+                  },
+                  applicableLaws: {
+                    type: "array",
+                    items: {
+                      type: "string",
+                      description: "Name of an applicable law"
+                    },
+                    description: "Indian laws and statutes applicable to this document"
+                  }
+                },
+                required: ["summary", "documentType", "keyProvisions", "citations", "applicableLaws"],
+                additionalProperties: false
+              }
+            }
+          }
+        ],
+        tool_choice: { type: "function", function: { name: "extract_legal_analysis" } }
+      }),
+    });
+
+    if (!response.ok) {
+      if (response.status === 429) {
+        return new Response(
+          JSON.stringify({ error: "Rate limit exceeded. Please try again later." }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      if (response.status === 402) {
+        return new Response(
+          JSON.stringify({ error: "API credits exhausted. Please add funds." }),
+          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      const errorText = await response.text();
+      console.error("AI gateway error:", response.status, errorText);
+      throw new Error("Failed to analyze document");
+    }
+
+    const data = await response.json();
+    const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
+    
+    if (!toolCall) {
+      throw new Error("No analysis returned from AI");
+    }
+
+    const analysis = JSON.parse(toolCall.function.arguments);
+
+    return new Response(
+      JSON.stringify({ analysis }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  } catch (error) {
+    console.error("Document analysis error:", error);
+    return new Response(
+      JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+});
