@@ -19,11 +19,13 @@ import {
   Calendar,
   AlertTriangle,
   Gavel,
-  FileType
+  FileType,
+  ScanLine
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { extractTextWithOCR, OCRProgress } from "@/lib/pdfOcr";
 
 interface LegalAnalysis {
   summary: string;
@@ -59,85 +61,34 @@ interface UploadedFile {
   name: string;
   size: number;
   type: string;
-  status: "uploading" | "extracting" | "analyzing" | "complete" | "error";
+  status: "uploading" | "extracting" | "ocr" | "analyzing" | "complete" | "error";
   progress: number;
   analysis?: LegalAnalysis;
   error?: string;
+  ocrProgress?: OCRProgress;
+  usedOCR?: boolean;
 }
 
-// PDF.js text extraction
-async function extractTextFromPDF(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      try {
-        const typedArray = new Uint8Array(e.target?.result as ArrayBuffer);
-        
-        // Basic PDF text extraction - look for text streams
-        const decoder = new TextDecoder('utf-8');
-        let text = decoder.decode(typedArray);
-        
-        // Extract readable text from PDF structure
-        const textMatches: string[] = [];
-        
-        // Pattern to find text between parentheses in PDF streams
-        const parenPattern = /\(([^)]+)\)/g;
-        let match;
-        while ((match = parenPattern.exec(text)) !== null) {
-          const extracted = match[1]
-            .replace(/\\n/g, '\n')
-            .replace(/\\r/g, '')
-            .replace(/\\\(/g, '(')
-            .replace(/\\\)/g, ')')
-            .replace(/\\\\/g, '\\');
-          if (extracted.length > 2 && /[a-zA-Z]/.test(extracted)) {
-            textMatches.push(extracted);
-          }
-        }
-        
-        // Also try to extract text from text objects
-        const tjPattern = /\[((?:[^[\]]*|\[[^\]]*\])*)\]\s*TJ/g;
-        while ((match = tjPattern.exec(text)) !== null) {
-          const content = match[1];
-          const stringPattern = /\(([^)]*)\)/g;
-          let stringMatch;
-          while ((stringMatch = stringPattern.exec(content)) !== null) {
-            if (stringMatch[1].length > 0) {
-              textMatches.push(stringMatch[1]);
-            }
-          }
-        }
-        
-        const extractedText = textMatches.join(' ').replace(/\s+/g, ' ').trim();
-        
-        if (extractedText.length < 100) {
-          // If extraction failed, use file info as placeholder
-          resolve(`[PDF Document: ${file.name}]\n\nThis PDF requires OCR processing for full text extraction. Please ensure the document contains selectable text.`);
-        } else {
-          resolve(extractedText);
-        }
-      } catch (error) {
-        reject(error);
-      }
-    };
-    reader.onerror = reject;
-    reader.readAsArrayBuffer(file);
-  });
-}
-
-async function extractTextFromFile(file: File): Promise<string> {
+async function extractTextFromFile(
+  file: File, 
+  onOCRProgress?: (progress: OCRProgress) => void
+): Promise<{ text: string; usedOCR: boolean }> {
   if (file.type === 'application/pdf') {
-    return extractTextFromPDF(file);
+    // Use the new OCR-capable extraction
+    const text = await extractTextWithOCR(file, onOCRProgress);
+    // Check if OCR was used by looking at the progress stage
+    return { text, usedOCR: text.includes('--- Page') };
   } else if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
-    return file.text();
+    return { text: await file.text(), usedOCR: false };
   } else if (file.type.includes('word') || file.name.endsWith('.doc') || file.name.endsWith('.docx')) {
-    // For Word documents, read as text (basic extraction)
     const text = await file.text();
-    // Try to extract readable content
     const cleanText = text.replace(/[^\x20-\x7E\n\r]/g, ' ').replace(/\s+/g, ' ');
-    return cleanText.length > 100 ? cleanText : `[Word Document: ${file.name}]\n\nPlease convert to PDF or TXT for full analysis.`;
+    return { 
+      text: cleanText.length > 100 ? cleanText : `[Word Document: ${file.name}]\n\nPlease convert to PDF or TXT for full analysis.`,
+      usedOCR: false 
+    };
   }
-  return file.text();
+  return { text: await file.text(), usedOCR: false };
 }
 
 export default function Upload() {
@@ -168,11 +119,10 @@ export default function Upload() {
 
     setFiles((prev) => [...prev, uploadedFile]);
 
-    // Simulate upload progress
-    const updateProgress = (progress: number) => {
+    const updateFile = (updates: Partial<UploadedFile>) => {
       setFiles((prev) =>
         prev.map((f) =>
-          f.id === uploadedFile.id ? { ...f, progress } : f
+          f.id === uploadedFile.id ? { ...f, ...updates } : f
         )
       );
     };
@@ -180,25 +130,23 @@ export default function Upload() {
     try {
       // Upload progress simulation
       for (let i = 0; i <= 100; i += 20) {
-        updateProgress(i);
+        updateFile({ progress: i });
         await new Promise((r) => setTimeout(r, 100));
       }
 
-      // Extract text
-      setFiles((prev) =>
-        prev.map((f) =>
-          f.id === uploadedFile.id ? { ...f, status: "extracting" } : f
-        )
-      );
+      // Extract text (with OCR support)
+      updateFile({ status: "extracting" });
 
-      const documentText = await extractTextFromFile(file);
+      const handleOCRProgress = (ocrProgress: OCRProgress) => {
+        if (ocrProgress.stage === 'ocr' || ocrProgress.stage === 'rendering') {
+          updateFile({ status: "ocr", ocrProgress });
+        }
+      };
+
+      const { text: documentText, usedOCR } = await extractTextFromFile(file, handleOCRProgress);
 
       // Analyze with AI
-      setFiles((prev) =>
-        prev.map((f) =>
-          f.id === uploadedFile.id ? { ...f, status: "analyzing" } : f
-        )
-      );
+      updateFile({ status: "analyzing", usedOCR });
 
       const { data, error } = await supabase.functions.invoke("analyze-document", {
         body: { documentText, fileName: file.name },
@@ -356,6 +304,12 @@ export default function Upload() {
                                 Extracting text...
                               </span>
                             )}
+                            {file.status === "ocr" && (
+                              <span className="text-gold flex items-center gap-1">
+                                <ScanLine className="h-3 w-3 animate-pulse" />
+                                OCR: {file.ocrProgress?.currentPage}/{file.ocrProgress?.totalPages} pages
+                              </span>
+                            )}
                             {file.status === "analyzing" && (
                               <span className="text-gold flex items-center gap-1">
                                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -365,7 +319,7 @@ export default function Upload() {
                             {file.status === "complete" && (
                               <span className="text-emerald-600 flex items-center gap-1">
                                 <CheckCircle2 className="h-3 w-3" />
-                                Analysis Complete
+                                {file.usedOCR ? "OCR + AI Analysis Complete" : "Analysis Complete"}
                               </span>
                             )}
                             {file.status === "error" && (
@@ -376,11 +330,15 @@ export default function Upload() {
                             )}
                           </div>
                           
-                          {file.status === "uploading" && (
+                          {(file.status === "uploading" || file.status === "ocr") && (
                             <div className="mt-2 h-1.5 bg-muted rounded-full overflow-hidden">
                               <div
                                 className="h-full bg-gold transition-all duration-300"
-                                style={{ width: `${file.progress}%` }}
+                                style={{ 
+                                  width: `${file.status === "ocr" && file.ocrProgress 
+                                    ? file.ocrProgress.progress 
+                                    : file.progress}%` 
+                                }}
                               />
                             </div>
                           )}
@@ -414,7 +372,15 @@ export default function Upload() {
                         <Badge variant="outline">{selectedFile.analysis.documentType}</Badge>
                       </CardDescription>
                     </div>
-                    <Badge variant="success">Analyzed</Badge>
+                    <div className="flex items-center gap-2">
+                      {selectedFile.usedOCR && (
+                        <Badge variant="outline" className="text-xs">
+                          <ScanLine className="h-3 w-3 mr-1" />
+                          OCR
+                        </Badge>
+                      )}
+                      <Badge variant="success">Analyzed</Badge>
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent>
