@@ -3,6 +3,8 @@ import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   Upload as UploadIcon, 
   FileText, 
@@ -11,27 +13,137 @@ import {
   AlertCircle,
   Loader2,
   Download,
-  Eye,
-  FileType,
-  Scale
+  Scale,
+  BookOpen,
+  Users,
+  Calendar,
+  AlertTriangle,
+  Gavel,
+  FileType
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+
+interface LegalAnalysis {
+  summary: string;
+  documentType: string;
+  keyProvisions: Array<{
+    title: string;
+    content: string;
+    implications?: string;
+  }>;
+  citations: Array<{
+    reference: string;
+    context?: string;
+    lawName: string;
+  }>;
+  parties?: Array<{
+    name: string;
+    role: string;
+  }>;
+  importantDates?: Array<{
+    date: string;
+    significance: string;
+  }>;
+  obligations?: Array<{
+    party: string;
+    obligation: string;
+  }>;
+  risks?: string[];
+  applicableLaws: string[];
+}
 
 interface UploadedFile {
   id: string;
   name: string;
   size: number;
   type: string;
-  status: "uploading" | "analyzing" | "complete" | "error";
+  status: "uploading" | "extracting" | "analyzing" | "complete" | "error";
   progress: number;
-  summary?: string;
-  keyClauses?: string[];
+  analysis?: LegalAnalysis;
+  error?: string;
+}
+
+// PDF.js text extraction
+async function extractTextFromPDF(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const typedArray = new Uint8Array(e.target?.result as ArrayBuffer);
+        
+        // Basic PDF text extraction - look for text streams
+        const decoder = new TextDecoder('utf-8');
+        let text = decoder.decode(typedArray);
+        
+        // Extract readable text from PDF structure
+        const textMatches: string[] = [];
+        
+        // Pattern to find text between parentheses in PDF streams
+        const parenPattern = /\(([^)]+)\)/g;
+        let match;
+        while ((match = parenPattern.exec(text)) !== null) {
+          const extracted = match[1]
+            .replace(/\\n/g, '\n')
+            .replace(/\\r/g, '')
+            .replace(/\\\(/g, '(')
+            .replace(/\\\)/g, ')')
+            .replace(/\\\\/g, '\\');
+          if (extracted.length > 2 && /[a-zA-Z]/.test(extracted)) {
+            textMatches.push(extracted);
+          }
+        }
+        
+        // Also try to extract text from text objects
+        const tjPattern = /\[((?:[^[\]]*|\[[^\]]*\])*)\]\s*TJ/g;
+        while ((match = tjPattern.exec(text)) !== null) {
+          const content = match[1];
+          const stringPattern = /\(([^)]*)\)/g;
+          let stringMatch;
+          while ((stringMatch = stringPattern.exec(content)) !== null) {
+            if (stringMatch[1].length > 0) {
+              textMatches.push(stringMatch[1]);
+            }
+          }
+        }
+        
+        const extractedText = textMatches.join(' ').replace(/\s+/g, ' ').trim();
+        
+        if (extractedText.length < 100) {
+          // If extraction failed, use file info as placeholder
+          resolve(`[PDF Document: ${file.name}]\n\nThis PDF requires OCR processing for full text extraction. Please ensure the document contains selectable text.`);
+        } else {
+          resolve(extractedText);
+        }
+      } catch (error) {
+        reject(error);
+      }
+    };
+    reader.onerror = reject;
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+async function extractTextFromFile(file: File): Promise<string> {
+  if (file.type === 'application/pdf') {
+    return extractTextFromPDF(file);
+  } else if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
+    return file.text();
+  } else if (file.type.includes('word') || file.name.endsWith('.doc') || file.name.endsWith('.docx')) {
+    // For Word documents, read as text (basic extraction)
+    const text = await file.text();
+    // Try to extract readable content
+    const cleanText = text.replace(/[^\x20-\x7E\n\r]/g, ' ').replace(/\s+/g, ' ');
+    return cleanText.length > 100 ? cleanText : `[Word Document: ${file.name}]\n\nPlease convert to PDF or TXT for full analysis.`;
+  }
+  return file.text();
 }
 
 export default function Upload() {
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [activeTab, setActiveTab] = useState<string>("overview");
   const { toast } = useToast();
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
@@ -44,7 +156,7 @@ export default function Upload() {
     setIsDragOver(false);
   }, []);
 
-  const simulateUpload = (file: File) => {
+  const analyzeDocument = async (file: File) => {
     const uploadedFile: UploadedFile = {
       id: Date.now().toString(),
       name: file.name,
@@ -57,48 +169,75 @@ export default function Upload() {
     setFiles((prev) => [...prev, uploadedFile]);
 
     // Simulate upload progress
-    const uploadInterval = setInterval(() => {
+    const updateProgress = (progress: number) => {
       setFiles((prev) =>
-        prev.map((f) => {
-          if (f.id === uploadedFile.id && f.status === "uploading") {
-            const newProgress = f.progress + 20;
-            if (newProgress >= 100) {
-              clearInterval(uploadInterval);
-              return { ...f, progress: 100, status: "analyzing" };
-            }
-            return { ...f, progress: newProgress };
-          }
-          return f;
-        })
+        prev.map((f) =>
+          f.id === uploadedFile.id ? { ...f, progress } : f
+        )
       );
-    }, 300);
+    };
 
-    // Simulate analysis
-    setTimeout(() => {
+    try {
+      // Upload progress simulation
+      for (let i = 0; i <= 100; i += 20) {
+        updateProgress(i);
+        await new Promise((r) => setTimeout(r, 100));
+      }
+
+      // Extract text
       setFiles((prev) =>
-        prev.map((f) => {
-          if (f.id === uploadedFile.id) {
-            return {
-              ...f,
-              status: "complete",
-              summary: "This document appears to be a rental agreement between a landlord and tenant. It covers the terms of tenancy including rent amount, security deposit, maintenance responsibilities, and termination clauses.",
-              keyClauses: [
-                "Rent: ₹25,000 per month, payable on 1st of each month",
-                "Security Deposit: ₹75,000 (3 months' rent)",
-                "Lock-in Period: 11 months",
-                "Notice Period: 2 months for termination",
-                "Maintenance: Tenant responsible for minor repairs under ₹5,000",
-              ],
-            };
-          }
-          return f;
-        })
+        prev.map((f) =>
+          f.id === uploadedFile.id ? { ...f, status: "extracting" } : f
+        )
       );
+
+      const documentText = await extractTextFromFile(file);
+
+      // Analyze with AI
+      setFiles((prev) =>
+        prev.map((f) =>
+          f.id === uploadedFile.id ? { ...f, status: "analyzing" } : f
+        )
+      );
+
+      const { data, error } = await supabase.functions.invoke("analyze-document", {
+        body: { documentText, fileName: file.name },
+      });
+
+      if (error) throw error;
+
+      if (data.error) {
+        throw new Error(data.error);
+      }
+
+      setFiles((prev) =>
+        prev.map((f) =>
+          f.id === uploadedFile.id
+            ? { ...f, status: "complete", analysis: data.analysis }
+            : f
+        )
+      );
+
       toast({
         title: "Document Analyzed",
         description: `${file.name} has been successfully analyzed.`,
       });
-    }, 3000);
+    } catch (error) {
+      console.error("Analysis error:", error);
+      setFiles((prev) =>
+        prev.map((f) =>
+          f.id === uploadedFile.id
+            ? { ...f, status: "error", error: error instanceof Error ? error.message : "Analysis failed" }
+            : f
+        )
+      );
+
+      toast({
+        title: "Analysis Failed",
+        description: error instanceof Error ? error.message : "Failed to analyze document",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleDrop = useCallback((e: React.DragEvent) => {
@@ -106,12 +245,12 @@ export default function Upload() {
     setIsDragOver(false);
     
     const droppedFiles = Array.from(e.dataTransfer.files);
-    droppedFiles.forEach(simulateUpload);
+    droppedFiles.forEach(analyzeDocument);
   }, []);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      Array.from(e.target.files).forEach(simulateUpload);
+      Array.from(e.target.files).forEach(analyzeDocument);
     }
   };
 
@@ -125,21 +264,24 @@ export default function Upload() {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
+  const completedFiles = files.filter((f) => f.status === "complete");
+  const selectedFile = completedFiles[0];
+
   return (
     <Layout>
       <div className="container py-12 md:py-20">
         {/* Header */}
         <div className="text-center mb-12">
           <Badge variant="gold" className="mb-4">
-            <UploadIcon className="h-3 w-3 mr-1" />
-            Document Analysis
+            <Scale className="h-3 w-3 mr-1" />
+            Legal Document Analyzer
           </Badge>
           <h1 className="font-display text-3xl md:text-4xl font-bold mb-4">
-            Upload Legal Documents
+            AI-Powered Legal Document Analysis
           </h1>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Get AI-powered summaries, key clause extraction, and legal analysis 
-            of your documents. Supports PDFs, DOCs, and text files.
+            Upload legal documents to extract key provisions, citations, parties, 
+            obligations, and get comprehensive legal analysis based on Indian law.
           </p>
         </div>
 
@@ -174,10 +316,10 @@ export default function Upload() {
                   </div>
                   
                   <h3 className="font-display font-semibold text-lg mb-2">
-                    Drop files here or click to upload
+                    Drop legal documents here
                   </h3>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Support for PDF, DOC, DOCX, TXT files up to 20MB
+                    Supports PDF, DOC, DOCX, TXT files up to 20MB
                   </p>
                   
                   <Button variant="hero">
@@ -190,7 +332,7 @@ export default function Upload() {
                 {files.length > 0 && (
                   <div className="mt-6 space-y-3">
                     <h4 className="font-semibold text-sm text-muted-foreground">
-                      Uploaded Files
+                      Documents
                     </h4>
                     {files.map((file) => (
                       <div
@@ -208,22 +350,28 @@ export default function Upload() {
                             {file.status === "uploading" && (
                               <span className="text-gold">{file.progress}% uploaded</span>
                             )}
+                            {file.status === "extracting" && (
+                              <span className="text-gold flex items-center gap-1">
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                                Extracting text...
+                              </span>
+                            )}
                             {file.status === "analyzing" && (
                               <span className="text-gold flex items-center gap-1">
                                 <Loader2 className="h-3 w-3 animate-spin" />
-                                Analyzing...
+                                Analyzing with AI...
                               </span>
                             )}
                             {file.status === "complete" && (
                               <span className="text-emerald-600 flex items-center gap-1">
                                 <CheckCircle2 className="h-3 w-3" />
-                                Complete
+                                Analysis Complete
                               </span>
                             )}
                             {file.status === "error" && (
                               <span className="text-destructive flex items-center gap-1">
                                 <AlertCircle className="h-3 w-3" />
-                                Error
+                                {file.error || "Error"}
                               </span>
                             )}
                           </div>
@@ -256,81 +404,212 @@ export default function Upload() {
 
           {/* Analysis Results */}
           <div>
-            {files.some((f) => f.status === "complete") ? (
-              <div className="space-y-4">
-                {files
-                  .filter((f) => f.status === "complete")
-                  .map((file) => (
-                    <Card key={file.id} variant="gold">
-                      <CardHeader>
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <CardTitle className="text-lg">{file.name}</CardTitle>
-                            <CardDescription>Analysis complete</CardDescription>
-                          </div>
-                          <Badge variant="success">Analyzed</Badge>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="space-y-6">
+            {selectedFile?.analysis ? (
+              <Card variant="gold">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <CardTitle className="text-lg">{selectedFile.name}</CardTitle>
+                      <CardDescription className="flex items-center gap-2 mt-1">
+                        <Badge variant="outline">{selectedFile.analysis.documentType}</Badge>
+                      </CardDescription>
+                    </div>
+                    <Badge variant="success">Analyzed</Badge>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <Tabs value={activeTab} onValueChange={setActiveTab}>
+                    <TabsList className="grid grid-cols-4 mb-4">
+                      <TabsTrigger value="overview">Overview</TabsTrigger>
+                      <TabsTrigger value="citations">Citations</TabsTrigger>
+                      <TabsTrigger value="parties">Parties</TabsTrigger>
+                      <TabsTrigger value="risks">Risks</TabsTrigger>
+                    </TabsList>
+
+                    <ScrollArea className="h-[400px] pr-4">
+                      <TabsContent value="overview" className="space-y-6 mt-0">
                         {/* Summary */}
                         <div>
                           <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
                             <Scale className="h-4 w-4 text-gold" />
                             Document Summary
                           </h4>
-                          <p className="text-sm text-muted-foreground">
-                            {file.summary}
+                          <p className="text-sm text-muted-foreground leading-relaxed">
+                            {selectedFile.analysis.summary}
                           </p>
                         </div>
 
-                        {/* Key Clauses */}
-                        {file.keyClauses && (
-                          <div>
-                            <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
-                              <FileType className="h-4 w-4 text-gold" />
-                              Key Clauses Identified
-                            </h4>
-                            <ul className="space-y-2">
-                              {file.keyClauses.map((clause, i) => (
-                                <li
-                                  key={i}
-                                  className="flex items-start gap-2 text-sm"
-                                >
-                                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                                  <span>{clause}</span>
-                                </li>
-                              ))}
-                            </ul>
+                        {/* Key Provisions */}
+                        <div>
+                          <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
+                            <FileType className="h-4 w-4 text-gold" />
+                            Key Provisions ({selectedFile.analysis.keyProvisions.length})
+                          </h4>
+                          <div className="space-y-3">
+                            {selectedFile.analysis.keyProvisions.map((provision, i) => (
+                              <div key={i} className="p-3 bg-muted/50 rounded-lg">
+                                <h5 className="font-medium text-sm">{provision.title}</h5>
+                                <p className="text-xs text-muted-foreground mt-1">
+                                  {provision.content}
+                                </p>
+                                {provision.implications && (
+                                  <p className="text-xs text-gold mt-2">
+                                    <strong>Implications:</strong> {provision.implications}
+                                  </p>
+                                )}
+                              </div>
+                            ))}
                           </div>
+                        </div>
+
+                        {/* Applicable Laws */}
+                        <div>
+                          <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
+                            <Gavel className="h-4 w-4 text-gold" />
+                            Applicable Laws
+                          </h4>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedFile.analysis.applicableLaws.map((law, i) => (
+                              <Badge key={i} variant="secondary" className="text-xs">
+                                {law}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      </TabsContent>
+
+                      <TabsContent value="citations" className="space-y-4 mt-0">
+                        <h4 className="font-semibold text-sm flex items-center gap-2">
+                          <BookOpen className="h-4 w-4 text-gold" />
+                          Legal Citations ({selectedFile.analysis.citations.length})
+                        </h4>
+                        {selectedFile.analysis.citations.length > 0 ? (
+                          <div className="space-y-3">
+                            {selectedFile.analysis.citations.map((citation, i) => (
+                              <div key={i} className="p-3 bg-muted/50 rounded-lg">
+                                <div className="flex items-start justify-between">
+                                  <div>
+                                    <Badge variant="gold" className="text-xs mb-2">
+                                      {citation.reference}
+                                    </Badge>
+                                    <p className="text-sm font-medium">{citation.lawName}</p>
+                                    {citation.context && (
+                                      <p className="text-xs text-muted-foreground mt-1">
+                                        {citation.context}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-sm text-muted-foreground">No citations found in this document.</p>
                         )}
 
-                        {/* Actions */}
-                        <div className="flex gap-2 pt-4 border-t border-border">
-                          <Button variant="outline" size="sm">
-                            <Eye className="h-4 w-4" />
-                            View Full Analysis
-                          </Button>
-                          <Button variant="outline" size="sm">
-                            <Download className="h-4 w-4" />
-                            Download Report
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-              </div>
+                        {/* Important Dates */}
+                        {selectedFile.analysis.importantDates && selectedFile.analysis.importantDates.length > 0 && (
+                          <div className="mt-6">
+                            <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
+                              <Calendar className="h-4 w-4 text-gold" />
+                              Important Dates
+                            </h4>
+                            <div className="space-y-2">
+                              {selectedFile.analysis.importantDates.map((item, i) => (
+                                <div key={i} className="flex items-start gap-3 p-2 bg-muted/30 rounded">
+                                  <Badge variant="outline" className="text-xs shrink-0">
+                                    {item.date}
+                                  </Badge>
+                                  <span className="text-sm text-muted-foreground">
+                                    {item.significance}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </TabsContent>
+
+                      <TabsContent value="parties" className="space-y-4 mt-0">
+                        {/* Parties */}
+                        <h4 className="font-semibold text-sm flex items-center gap-2">
+                          <Users className="h-4 w-4 text-gold" />
+                          Parties Involved
+                        </h4>
+                        {selectedFile.analysis.parties && selectedFile.analysis.parties.length > 0 ? (
+                          <div className="space-y-2">
+                            {selectedFile.analysis.parties.map((party, i) => (
+                              <div key={i} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                                <span className="font-medium text-sm">{party.name}</span>
+                                <Badge variant="outline">{party.role}</Badge>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-sm text-muted-foreground">No specific parties identified.</p>
+                        )}
+
+                        {/* Obligations */}
+                        {selectedFile.analysis.obligations && selectedFile.analysis.obligations.length > 0 && (
+                          <div className="mt-6">
+                            <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
+                              <CheckCircle2 className="h-4 w-4 text-gold" />
+                              Key Obligations
+                            </h4>
+                            <div className="space-y-2">
+                              {selectedFile.analysis.obligations.map((item, i) => (
+                                <div key={i} className="p-3 bg-muted/50 rounded-lg">
+                                  <p className="text-xs text-gold font-medium mb-1">{item.party}</p>
+                                  <p className="text-sm text-muted-foreground">{item.obligation}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </TabsContent>
+
+                      <TabsContent value="risks" className="space-y-4 mt-0">
+                        <h4 className="font-semibold text-sm flex items-center gap-2">
+                          <AlertTriangle className="h-4 w-4 text-gold" />
+                          Potential Legal Risks
+                        </h4>
+                        {selectedFile.analysis.risks && selectedFile.analysis.risks.length > 0 ? (
+                          <div className="space-y-2">
+                            {selectedFile.analysis.risks.map((risk, i) => (
+                              <div key={i} className="flex items-start gap-3 p-3 bg-destructive/5 border border-destructive/20 rounded-lg">
+                                <AlertTriangle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
+                                <p className="text-sm">{risk}</p>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-sm text-muted-foreground">No significant risks identified.</p>
+                        )}
+                      </TabsContent>
+                    </ScrollArea>
+                  </Tabs>
+
+                  {/* Actions */}
+                  <div className="flex gap-2 pt-4 mt-4 border-t border-border">
+                    <Button variant="outline" size="sm" className="flex-1">
+                      <Download className="h-4 w-4" />
+                      Export Report
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             ) : (
-              <Card variant="default" className="h-full flex items-center justify-center min-h-[400px]">
+              <Card variant="default" className="h-full flex items-center justify-center min-h-[500px]">
                 <div className="text-center p-8">
                   <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
-                    <FileText className="h-8 w-8 text-muted-foreground" />
+                    <Scale className="h-8 w-8 text-muted-foreground" />
                   </div>
                   <h3 className="font-display font-semibold text-lg mb-2">
                     No Documents Analyzed Yet
                   </h3>
                   <p className="text-sm text-muted-foreground max-w-sm">
-                    Upload a legal document to get an AI-powered summary 
-                    and key clause extraction.
+                    Upload a legal document to extract provisions, citations, 
+                    parties, and get AI-powered legal analysis.
                   </p>
                 </div>
               </Card>
