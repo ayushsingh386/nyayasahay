@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Scale, Menu, X, MessageSquare, FileText, BookOpen, LogIn, LogOut, User, Briefcase, Users, Newspaper } from "lucide-react";
+import { Scale, Menu, X, MessageSquare, FileText, BookOpen, LogIn, LogOut, User, Briefcase, Users, Newspaper, ScanSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -23,6 +23,7 @@ export function Header() {
 
   const navItems = [
     { path: "/chat", label: t('nav.chat'), icon: MessageSquare },
+    { path: "/upload", label: "Analyzer", icon: ScanSearch },
     { path: "/cases", label: t('nav.cases'), icon: Briefcase },
     { path: "/find-lawyer", label: t('nav.findLawyer'), icon: Users },
     { path: "/drafts", label: t('nav.drafts'), icon: FileText },
