@@ -19,7 +19,8 @@ import {
   Gavel,
   Briefcase,
   Newspaper,
-  Mic
+  Mic,
+  ScanSearch
 } from "lucide-react";
 
 export default function Index() {
@@ -88,9 +89,9 @@ export default function Index() {
 
   const quickActions = [
     { icon: MessageSquare, label: "Ask Legal Question", href: "/chat", color: "bg-gold/20 text-gold" },
+    { icon: ScanSearch, label: "Document Analyzer", href: "/upload", color: "bg-rose-500/20 text-rose-600" },
     { icon: Briefcase, label: "Track My Case", href: "/cases", color: "bg-purple-500/20 text-purple-600" },
     { icon: Users, label: "Find a Lawyer", href: "/find-lawyer", color: "bg-emerald-500/20 text-emerald-600" },
-    { icon: Mic, label: "Voice Search", href: "/chat", color: "bg-blue-500/20 text-blue-600" },
   ];
 
   return (
