@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Scale, Menu, X, MessageSquare, FileText, BookOpen, LogIn, LogOut, User, Briefcase, Users, Newspaper, ScanSearch } from "lucide-react";
+import { Scale, Menu, X, MessageSquare, FileText, BookOpen, LogIn, LogOut, User, Briefcase, Users, Newspaper, ScanSearch, PanelLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/hooks/useLanguage";
 import { NotificationCenter } from "@/components/NotificationCenter";
+import { useNavigationMode } from "./Layout";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,12 +15,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const { user, signOut } = useAuth();
   const { t } = useLanguage();
+  const { setMode } = useNavigationMode();
 
   const navItems = [
     { path: "/chat", label: t('nav.chat'), icon: MessageSquare },
@@ -39,6 +46,21 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 md:h-16 items-center justify-between px-3 md:px-4">
+        {/* Switch to Sidebar Button */}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hidden lg:flex h-9 w-9"
+              onClick={() => setMode("sidebar")}
+            >
+              <PanelLeft className="h-4 w-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Switch to sidebar navigation</TooltipContent>
+        </Tooltip>
+
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2 group shrink-0">
           <div className="flex h-8 w-8 md:h-10 md:w-10 items-center justify-center rounded-lg bg-gradient-hero">
