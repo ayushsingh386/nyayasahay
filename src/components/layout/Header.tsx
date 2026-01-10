@@ -63,12 +63,14 @@ export function Header() {
                   variant="ghost"
                   size="sm"
                   className={cn(
-                    "gap-1.5 font-medium text-sm px-3",
+                    "gap-1.5 font-medium text-sm px-2.5 group relative",
                     isActive && "bg-muted text-foreground"
                   )}
                 >
                   <Icon className="h-4 w-4" />
-                  <span className="hidden xl:inline">{item.label}</span>
+                  <span className="max-w-0 overflow-hidden whitespace-nowrap transition-all duration-300 ease-out group-hover:max-w-[100px] group-hover:ml-1">
+                    {item.label}
+                  </span>
                 </Button>
               </Link>
             );
