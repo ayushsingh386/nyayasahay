@@ -6,6 +6,10 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Rate limit configuration: 10 requests per hour per user
+const RATE_LIMIT_MAX_REQUESTS = 10;
+const RATE_LIMIT_WINDOW_MINUTES = 60;
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -24,6 +28,7 @@ serve(async (req) => {
     // 2. Verify token with Supabase
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     
     if (!supabaseUrl || !supabaseAnonKey) {
       console.error("Supabase configuration missing");
@@ -37,18 +42,53 @@ serve(async (req) => {
       global: { headers: { Authorization: authHeader } }
     });
 
-    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    const token = authHeader.replace('Bearer ', '');
+    const { data: claimsData, error: claimsError } = await supabaseClient.auth.getClaims(token);
     
-    if (userError || !user) {
+    if (claimsError || !claimsData?.claims) {
       return new Response(
         JSON.stringify({ error: 'Invalid or expired token' }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    console.log("Authenticated user for document analysis:", user.id);
+    const userId = claimsData.claims.sub;
+    console.log("Authenticated user for document analysis:", userId);
 
-    // 3. Parse and validate request body
+    // 3. Check rate limit using service role client
+    if (supabaseServiceKey) {
+      const serviceClient = createClient(supabaseUrl, supabaseServiceKey);
+      
+      const { data: isAllowed, error: rateLimitError } = await serviceClient.rpc('check_rate_limit', {
+        p_user_id: userId,
+        p_function_name: 'analyze-document',
+        p_max_requests: RATE_LIMIT_MAX_REQUESTS,
+        p_window_minutes: RATE_LIMIT_WINDOW_MINUTES
+      });
+
+      if (rateLimitError) {
+        console.error("Rate limit check error:", rateLimitError);
+        // Continue without rate limiting if check fails
+      } else if (!isAllowed) {
+        console.log(`Rate limit exceeded for user ${userId}`);
+        return new Response(
+          JSON.stringify({ 
+            error: 'Rate limit exceeded. Please try again later.',
+            retryAfter: RATE_LIMIT_WINDOW_MINUTES * 60
+          }),
+          { 
+            status: 429, 
+            headers: { 
+              ...corsHeaders, 
+              "Content-Type": "application/json",
+              "Retry-After": String(RATE_LIMIT_WINDOW_MINUTES * 60)
+            } 
+          }
+        );
+      }
+    }
+
+    // 4. Parse and validate request body
     let body: unknown;
     try {
       body = await req.json();
@@ -111,7 +151,7 @@ serve(async (req) => {
       sanitizedFileName = fileName.replace(/[^a-zA-Z0-9._\- ]/g, '_').substring(0, 100);
     }
 
-    console.log(`Analyzing document for user ${user.id}, length: ${documentText.length}`);
+    console.log(`Analyzing document for user ${userId}, length: ${documentText.length}`);
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
