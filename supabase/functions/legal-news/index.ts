@@ -160,13 +160,20 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are a legal news aggregator for Indian law. Return a JSON array of 8-10 recent legal news items. Each item must have:
-- title: Clear, concise news headline
-- summary: 2-3 sentence summary of the news
-- date: Date in YYYY-MM-DD format (use recent dates, within last 7 days)
+            content: `You are a legal news aggregator for Indian law. Return a JSON array of 8-10 recent legal news items.
+
+IMPORTANT RULES:
+- DO NOT use asterisks (*) or any markdown formatting in titles or summaries
+- Keep titles short and clear (plain text only)
+- Summaries should be 1-2 sentences, plain text, no formatting
+
+Each item must have:
+- title: Clear, concise news headline (no asterisks or formatting)
+- summary: 1-2 sentence summary (plain text, no formatting)
+- date: YYYY-MM-DD format (within last 7 days)
 - isBreaking: boolean, true only for major breaking news
 
-Return ONLY valid JSON array, no other text. Example:
+Return ONLY valid JSON array, no other text.
 [{"title":"...","summary":"...","date":"2026-01-05","isBreaking":false}]`
           },
           {

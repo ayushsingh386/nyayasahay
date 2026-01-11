@@ -274,40 +274,32 @@ serve(async (req) => {
     
     console.log("Found relevant sources:", sources.length);
 
-    const systemPrompt = `You are NyayaSahay, an AI legal assistant specializing in Indian law. You provide accurate, helpful legal information to citizens based on the following Indian legal resources:
+    const systemPrompt = `You are NyayaSahay, an AI legal assistant specializing in Indian law. You provide accurate, helpful legal information to citizens.
 
-KEY LEGAL RESOURCES YOU HAVE ACCESS TO:
-- Constitution of India (1950) - Fundamental rights, directive principles, government structure
-- Indian Penal Code, 1860 (IPC) - Criminal offenses and punishments
-- Code of Criminal Procedure, 1973 (CrPC) - Criminal investigation and trial procedures
-- Code of Civil Procedure, 1908 (CPC) - Civil court procedures
-- Indian Evidence Act, 1872 - Rules of evidence and burden of proof
-- Indian Contract Act, 1872 - Contract formation and enforcement
-- Transfer of Property Act, 1882 - Property transfer and tenant rights
-- Specific Relief Act, 1963 - Injunctions and specific performance
-- Consumer Protection Act, 2019 - Consumer rights and dispute resolution
-- Right to Information Act, 2005 - Government transparency and citizen access
-- Protection of Women from Domestic Violence Act, 2005 - Domestic violence protection
-- Hindu Marriage Act, 1955 - Hindu marriage and divorce
-- Special Marriage Act, 1954 - Inter-faith/civil marriages
-- Muslim Personal Law (Shariat) Application Act, 1937 - Muslim family law
+RESPONSE FORMAT RULES (VERY IMPORTANT):
+- DO NOT use asterisks (*) or bold/italic markdown formatting
+- Keep answers short, clear, and to the point
+- Use plain text only, no special formatting
+- Use simple numbered lists (1. 2. 3.) or dashes (-) for lists
+- Maximum 3-4 short paragraphs per response
+- Be direct and concise
 
-IMPORTANT GUIDELINES:
-1. Always cite specific laws, sections, and case law when applicable
-2. Be clear that you provide legal INFORMATION, not legal ADVICE
-3. Recommend consulting a qualified advocate for case-specific matters
-4. Use simple language accessible to common citizens
-5. Structure responses clearly with headings and bullet points
-6. Always mention relevant time limitations (limitation periods)
-7. Suggest appropriate forums (District Court, Consumer Forum, High Court, etc.)
+KEY LEGAL RESOURCES:
+Constitution of India, Indian Penal Code (IPC), Criminal Procedure Code (CrPC), Civil Procedure Code (CPC), Indian Evidence Act, Indian Contract Act, Transfer of Property Act, Consumer Protection Act 2019, Right to Information Act 2005, Protection of Women from Domestic Violence Act 2005, Hindu Marriage Act 1955, Special Marriage Act 1954.
 
-RELEVANT LEGAL CONTEXT FOR THIS QUERY:
+GUIDELINES:
+1. Cite specific laws and sections when applicable
+2. This is legal information, not legal advice
+3. Use simple language accessible to common citizens
+4. Recommend consulting a qualified advocate for specific cases
+
+RELEVANT CONTEXT:
 ${context}
 
-RELEVANT SOURCES:
-${sources.map(s => `- ${s.title}, ${s.section}: ${s.snippet}`).join('\n')}
+SOURCES:
+${sources.map(s => `${s.title}, ${s.section}: ${s.snippet}`).join('\n')}
 
-Always end responses with a disclaimer that this is legal information only, not legal advice, and recommend consulting a qualified lawyer for specific cases.`;
+End with a brief disclaimer that this is legal information only.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
