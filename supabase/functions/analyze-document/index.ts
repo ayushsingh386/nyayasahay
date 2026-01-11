@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,18 +12,114 @@ serve(async (req) => {
   }
 
   try {
-    const { documentText, fileName } = await req.json();
-
-    if (!documentText) {
+    // 1. Verify authentication
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader?.startsWith('Bearer ')) {
       return new Response(
-        JSON.stringify({ error: "Document text is required" }),
+        JSON.stringify({ error: 'Authentication required' }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // 2. Verify token with Supabase
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
+    
+    if (!supabaseUrl || !supabaseAnonKey) {
+      console.error("Supabase configuration missing");
+      return new Response(
+        JSON.stringify({ error: 'Server configuration error' }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const supabaseClient = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } }
+    });
+
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    
+    if (userError || !user) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid or expired token' }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    console.log("Authenticated user for document analysis:", user.id);
+
+    // 3. Parse and validate request body
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response(
+        JSON.stringify({ error: "Invalid JSON in request body" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
+    if (!body || typeof body !== 'object') {
+      return new Response(
+        JSON.stringify({ error: "Request body must be an object" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const { documentText, fileName } = body as { documentText?: unknown; fileName?: unknown };
+
+    // Validate documentText
+    if (!documentText || typeof documentText !== 'string') {
+      return new Response(
+        JSON.stringify({ error: "documentText is required and must be a string" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (documentText.length === 0) {
+      return new Response(
+        JSON.stringify({ error: "documentText cannot be empty" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (documentText.length > 100000) {
+      return new Response(
+        JSON.stringify({ error: "Document text too large (max 100,000 characters)" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Validate and sanitize fileName
+    let sanitizedFileName = "document";
+    if (fileName !== undefined) {
+      if (typeof fileName !== 'string') {
+        return new Response(
+          JSON.stringify({ error: "fileName must be a string" }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      
+      if (fileName.length > 255) {
+        return new Response(
+          JSON.stringify({ error: "fileName too long (max 255 characters)" }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      
+      // Sanitize filename to prevent injection
+      sanitizedFileName = fileName.replace(/[^a-zA-Z0-9._\- ]/g, '_').substring(0, 100);
+    }
+
+    console.log(`Analyzing document for user ${user.id}, length: ${documentText.length}`);
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY is not configured");
+      console.error("LOVABLE_API_KEY is not configured");
+      return new Response(
+        JSON.stringify({ error: "Server configuration error" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     const systemPrompt = `You are an expert Indian legal document analyzer. Your task is to analyze legal documents and extract key information.
@@ -68,7 +165,7 @@ Be thorough and precise in your analysis.`;
           { role: "system", content: systemPrompt },
           { 
             role: "user", 
-            content: `Analyze the following legal document titled "${fileName}":\n\n${documentText.substring(0, 50000)}` 
+            content: `Analyze the following legal document titled "${sanitizedFileName}":\n\n${documentText.substring(0, 50000)}` 
           },
         ],
         tools: [
@@ -192,14 +289,21 @@ Be thorough and precise in your analysis.`;
       }
       const errorText = await response.text();
       console.error("AI gateway error:", response.status, errorText);
-      throw new Error("Failed to analyze document");
+      return new Response(
+        JSON.stringify({ error: "Failed to analyze document" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     const data = await response.json();
     const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
     
     if (!toolCall) {
-      throw new Error("No analysis returned from AI");
+      console.error("No analysis returned from AI");
+      return new Response(
+        JSON.stringify({ error: "Failed to analyze document" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     const analysis = JSON.parse(toolCall.function.arguments);
@@ -211,7 +315,7 @@ Be thorough and precise in your analysis.`;
   } catch (error) {
     console.error("Document analysis error:", error);
     return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
+      JSON.stringify({ error: "An error occurred while analyzing the document" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
