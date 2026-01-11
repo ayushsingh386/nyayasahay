@@ -162,36 +162,28 @@ serve(async (req) => {
       );
     }
 
-    const systemPrompt = `You are an expert Indian legal document analyzer. Your task is to analyze legal documents and extract key information.
+    const systemPrompt = `You are an expert Indian legal document analyzer. Extract key information concisely.
 
-For each document, you MUST provide:
-1. A comprehensive summary of the document (2-3 paragraphs)
-2. The document type (e.g., Contract, Agreement, Petition, Affidavit, Judgment, etc.)
-3. Key legal provisions and clauses with their implications
-4. All legal citations mentioned (Acts, Sections, Articles, Case Laws)
-5. Important dates and deadlines
-6. Parties involved and their roles
-7. Key obligations and rights
-8. Any potential legal risks or concerns
-9. Applicable Indian laws and statutes
+RESPONSE FORMAT RULES (VERY IMPORTANT):
+- DO NOT use asterisks (*) or bold/italic markdown formatting
+- Keep all text plain and simple
+- Be concise and to the point
+- No special formatting, just plain text
 
-Reference these Indian laws when applicable:
-- Constitution of India
-- Indian Penal Code (IPC)
-- Code of Civil Procedure (CPC)
-- Criminal Procedure Code (CrPC)
-- Indian Evidence Act
-- Indian Contract Act
-- Transfer of Property Act
-- Specific Relief Act
-- Hindu Marriage Act
-- Muslim Personal Law (Shariat) Application Act
-- Special Marriage Act
-- Right to Information Act
-- Protection of Women from Domestic Violence Act
-- Consumer Protection Act
+For each document, provide:
+1. Summary (2-3 short paragraphs, plain text)
+2. Document type
+3. Key provisions with brief implications
+4. Legal citations (Acts, Sections, Case Laws)
+5. Important dates
+6. Parties and roles
+7. Key obligations
+8. Potential risks
+9. Applicable Indian laws
 
-Be thorough and precise in your analysis.`;
+Reference these laws when applicable: Constitution of India, IPC, CPC, CrPC, Indian Evidence Act, Indian Contract Act, Transfer of Property Act, Consumer Protection Act, RTI Act, Domestic Violence Act, Hindu Marriage Act, Special Marriage Act.
+
+Be precise and use plain text only.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
