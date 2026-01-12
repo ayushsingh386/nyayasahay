@@ -22,9 +22,9 @@ export function Footer() {
         <div className="grid gap-8 md:grid-cols-4">
           {/* Brand */}
           <div className="md:col-span-2">
-            <Link to="/" className="flex items-center gap-2 mb-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-hero">
-                <Scale className="h-5 w-5 text-gold" />
+            <Link to="/" className="flex items-center gap-2 mb-4 group">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-hero transition-all duration-300 group-hover:shadow-gold">
+                <Scale className="h-5 w-5 text-gold transition-transform duration-300 group-hover:rotate-12" />
               </div>
               <span className="font-display text-xl font-bold">
                 Nyaya<span className="text-gold">Sahay</span>
@@ -34,9 +34,9 @@ export function Footer() {
               AI-powered legal assistance for everyday Indians. Get answers grounded in 
               Indian statutes and judgments, generate legal drafts, and understand your rights.
             </p>
-            <div className="flex items-center gap-2 mt-4 text-sm text-muted-foreground">
-              <Shield className="h-4 w-4 text-gold" />
-              <span>Your data is encrypted and secure</span>
+            <div className="flex items-center gap-2 mt-4 text-sm text-muted-foreground group cursor-default">
+              <Shield className="h-4 w-4 text-gold transition-transform duration-300 group-hover:scale-110" />
+              <span className="transition-colors duration-300 group-hover:text-foreground">Your data is encrypted and secure</span>
             </div>
           </div>
 
@@ -45,32 +45,32 @@ export function Footer() {
             <h4 className="font-display font-semibold mb-4">Features</h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link to="/chat" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link to="/chat" className="text-muted-foreground hover:text-gold transition-colors link-underline">
                   Legal Chat
                 </Link>
               </li>
               <li>
-                <Link to="/upload" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link to="/upload" className="text-muted-foreground hover:text-gold transition-colors link-underline">
                   Document Analysis
                 </Link>
               </li>
               <li>
-                <Link to="/drafts" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link to="/drafts" className="text-muted-foreground hover:text-gold transition-colors link-underline">
                   Draft Generator
                 </Link>
               </li>
               <li>
-                <Link to="/explore" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link to="/explore" className="text-muted-foreground hover:text-gold transition-colors link-underline">
                   Law Explorer
                 </Link>
               </li>
               <li>
-                <Link to="/find-lawyer" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link to="/find-lawyer" className="text-muted-foreground hover:text-gold transition-colors link-underline">
                   Find a Lawyer
                 </Link>
               </li>
               <li>
-                <Link to="/news" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Link to="/news" className="text-muted-foreground hover:text-gold transition-colors link-underline">
                   Legal News
                 </Link>
               </li>
@@ -154,9 +154,9 @@ export function Footer() {
         <div className="border-t border-border mt-8 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
           <p>© 2026 NyayaSahay. All rights reserved.</p>
           <div className="flex gap-6">
-            <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link>
-            <Link to="/terms" className="hover:text-foreground transition-colors">Terms of Service</Link>
-            <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
+            <Link to="/privacy" className="hover:text-gold transition-colors link-underline">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-gold transition-colors link-underline">Terms of Service</Link>
+            <Link to="/contact" className="hover:text-gold transition-colors link-underline">Contact</Link>
           </div>
         </div>
       </div>

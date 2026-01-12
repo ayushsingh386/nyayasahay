@@ -62,15 +62,15 @@ export function Header() {
         </Tooltip>
 
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2 group shrink-0">
-          <div className="flex h-8 w-8 md:h-10 md:w-10 items-center justify-center rounded-lg bg-gradient-hero">
-            <Scale className="h-4 w-4 md:h-5 md:w-5 text-gold" />
+        <Link to="/" className="flex items-center gap-2 group shrink-0 transition-transform duration-300 hover:scale-105">
+          <div className="flex h-8 w-8 md:h-10 md:w-10 items-center justify-center rounded-lg bg-gradient-hero transition-all duration-300 group-hover:shadow-gold">
+            <Scale className="h-4 w-4 md:h-5 md:w-5 text-gold transition-transform duration-300 group-hover:rotate-12" />
           </div>
-          <div className="hidden sm:block">
-            <span className="font-display text-lg md:text-xl font-bold text-foreground">
+          <div>
+            <span className="font-display text-base sm:text-lg md:text-xl font-bold text-foreground">
               Nyaya<span className="text-gold">Sahay</span>
             </span>
-            <p className="text-[9px] md:text-[10px] text-muted-foreground -mt-1">Indian Legal AI</p>
+            <p className="text-[8px] sm:text-[9px] md:text-[10px] text-muted-foreground -mt-1">Indian Legal AI</p>
           </div>
         </Link>
 
@@ -85,14 +85,16 @@ export function Header() {
                   variant="ghost"
                   size="sm"
                   className={cn(
-                    "gap-1.5 font-medium text-sm px-2.5 group relative",
-                    isActive && "bg-muted text-foreground"
+                    "gap-1.5 font-medium text-sm px-2.5 group relative overflow-hidden transition-all duration-300",
+                    isActive && "bg-muted text-foreground",
+                    !isActive && "hover:bg-gold/10"
                   )}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
                   <span className="max-w-0 overflow-hidden whitespace-nowrap transition-all duration-300 ease-out group-hover:max-w-[100px] group-hover:ml-1">
                     {item.label}
                   </span>
+                  <span className="absolute bottom-0 left-0 w-full h-0.5 bg-gold transform scale-x-0 transition-transform duration-300 group-hover:scale-x-100" />
                 </Button>
               </Link>
             );
