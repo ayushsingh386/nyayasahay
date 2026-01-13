@@ -185,13 +185,26 @@ const laws: LawDocument[] = [
   },
 ];
 
-const judgments = [
+interface Judgment {
+  id: string;
+  title: string;
+  court: string;
+  year: number;
+  summary: string;
+  legalPrinciples: string[];
+  category: string;
+  link: string;
+}
+
+const judgments: Judgment[] = [
   {
     id: "j1",
     title: "Kesavananda Bharati v. State of Kerala",
     court: "Supreme Court",
     year: 1973,
-    summary: "Established the Basic Structure doctrine limiting Parliament's amending power.",
+    summary: "The 13-judge bench established the Basic Structure doctrine, holding that while Parliament has wide powers to amend the Constitution, it cannot alter its basic structure including supremacy of the Constitution, republican and democratic form of government, secular character, separation of powers, and federal character.",
+    legalPrinciples: ["Basic Structure Doctrine", "Limitation on Amending Power", "Constitutional Supremacy"],
+    category: "Constitutional Law",
     link: "https://indiankanoon.org/doc/257876/"
   },
   {
@@ -199,7 +212,9 @@ const judgments = [
     title: "Maneka Gandhi v. Union of India",
     court: "Supreme Court",
     year: 1978,
-    summary: "Expanded the scope of Article 21, right to life includes right to live with dignity.",
+    summary: "Revolutionized Article 21 interpretation by holding that the right to life is not merely a physical right but includes the right to live with human dignity. Established that procedure established by law must be fair, just, and reasonable, not arbitrary or fanciful.",
+    legalPrinciples: ["Right to Life with Dignity", "Due Process", "Procedure Must Be Just and Fair"],
+    category: "Fundamental Rights",
     link: "https://indiankanoon.org/doc/1766147/"
   },
   {
@@ -207,7 +222,9 @@ const judgments = [
     title: "Vishaka v. State of Rajasthan",
     court: "Supreme Court",
     year: 1997,
-    summary: "Guidelines against sexual harassment at workplace, led to POSH Act.",
+    summary: "In the absence of legislation, the Supreme Court laid down binding guidelines to prevent sexual harassment of women at workplace. These Vishaka Guidelines remained in force until the enactment of the Sexual Harassment of Women at Workplace Act, 2013 (POSH Act).",
+    legalPrinciples: ["Workplace Safety", "Gender Equality", "Judicial Legislation"],
+    category: "Women's Rights",
     link: "https://indiankanoon.org/doc/1031794/"
   },
   {
@@ -215,7 +232,9 @@ const judgments = [
     title: "K.S. Puttaswamy v. Union of India",
     court: "Supreme Court",
     year: 2017,
-    summary: "Right to Privacy declared a fundamental right under Article 21.",
+    summary: "A 9-judge bench unanimously declared that the Right to Privacy is a fundamental right protected under Articles 14, 19, and 21 of the Constitution. Privacy includes bodily integrity, personal autonomy, informational self-determination, and protection from state and non-state actors.",
+    legalPrinciples: ["Right to Privacy", "Informational Self-Determination", "Bodily Autonomy"],
+    category: "Fundamental Rights",
     link: "https://indiankanoon.org/doc/127517806/"
   },
   {
@@ -223,7 +242,9 @@ const judgments = [
     title: "Navtej Singh Johar v. Union of India",
     court: "Supreme Court",
     year: 2018,
-    summary: "Decriminalized consensual homosexual acts by reading down Section 377 of IPC.",
+    summary: "Decriminalized consensual homosexual acts between adults by reading down Section 377 of IPC. The Court held that sexual orientation is an intrinsic part of identity and denying LGBT persons their right to sexuality violates their dignity, privacy, and right to equality.",
+    legalPrinciples: ["LGBTQ Rights", "Right to Sexual Autonomy", "Non-Discrimination"],
+    category: "Fundamental Rights",
     link: "https://indiankanoon.org/doc/168671544/"
   },
   {
@@ -231,8 +252,110 @@ const judgments = [
     title: "Indian Young Lawyers Association v. State of Kerala",
     court: "Supreme Court",
     year: 2018,
-    summary: "Sabarimala case - Women of all ages allowed entry into Sabarimala temple.",
+    summary: "Sabarimala case - The Court held that the ban on entry of women aged 10-50 into the Sabarimala temple was unconstitutional. It ruled that devotion cannot be subjected to gender discrimination and that the right to practice religion cannot override fundamental rights.",
+    legalPrinciples: ["Religious Freedom", "Gender Equality", "Constitutional Morality"],
+    category: "Religious Rights",
     link: "https://indiankanoon.org/doc/163639357/"
+  },
+  {
+    id: "j7",
+    title: "A.K. Gopalan v. State of Madras",
+    court: "Supreme Court",
+    year: 1950,
+    summary: "One of the earliest constitutional cases where the Court adopted a narrow interpretation of fundamental rights, treating each article as mutually exclusive. This was later overruled by the broader interpretation in Maneka Gandhi case.",
+    legalPrinciples: ["Preventive Detention", "Personal Liberty", "Early Constitutional Interpretation"],
+    category: "Constitutional Law",
+    link: "https://indiankanoon.org/doc/1857950/"
+  },
+  {
+    id: "j8",
+    title: "Golaknath v. State of Punjab",
+    court: "Supreme Court",
+    year: 1967,
+    summary: "The Court held that Parliament cannot amend fundamental rights as they are transcendental and immutable. Though later overruled by Kesavananda Bharati, it sparked the debate on amending power that led to the Basic Structure doctrine.",
+    legalPrinciples: ["Unamendability of Fundamental Rights", "Constitutional Supremacy"],
+    category: "Constitutional Law",
+    link: "https://indiankanoon.org/doc/120358/"
+  },
+  {
+    id: "j9",
+    title: "Indra Sawhney v. Union of India",
+    court: "Supreme Court",
+    year: 1992,
+    summary: "The Mandal Commission case established the 50% ceiling on reservations, excluded the creamy layer from OBC reservations, and upheld reservations as a means to achieve substantive equality. It laid down detailed criteria for identifying backward classes.",
+    legalPrinciples: ["50% Reservation Ceiling", "Creamy Layer Exclusion", "Substantive Equality"],
+    category: "Reservation Law",
+    link: "https://indiankanoon.org/doc/1363234/"
+  },
+  {
+    id: "j10",
+    title: "M.C. Mehta v. Union of India",
+    court: "Supreme Court",
+    year: 1986,
+    summary: "The Oleum Gas Leak case established the principle of Absolute Liability for industries engaged in hazardous activities. Unlike strict liability, no exceptions apply, and compensation must be proportionate to the magnitude and capacity of the enterprise.",
+    legalPrinciples: ["Absolute Liability", "Polluter Pays Principle", "Environmental Protection"],
+    category: "Environmental Law",
+    link: "https://indiankanoon.org/doc/1486949/"
+  },
+  {
+    id: "j11",
+    title: "S.R. Bommai v. Union of India",
+    court: "Supreme Court",
+    year: 1994,
+    summary: "Laid down strict guidelines for President's Rule under Article 356. The Court held that secularism is a basic feature of the Constitution, and the President's satisfaction for imposing emergency is subject to judicial review.",
+    legalPrinciples: ["Federalism", "Secularism as Basic Feature", "Judicial Review of Article 356"],
+    category: "Constitutional Law",
+    link: "https://indiankanoon.org/doc/60799/"
+  },
+  {
+    id: "j12",
+    title: "NALSA v. Union of India",
+    court: "Supreme Court",
+    year: 2014,
+    summary: "Recognized transgender persons as the 'third gender' and affirmed their fundamental rights. The Court directed the government to treat them as socially and educationally backward classes, entitled to reservations in education and employment.",
+    legalPrinciples: ["Third Gender Recognition", "Transgender Rights", "Self-Identification"],
+    category: "LGBTQ Rights",
+    link: "https://indiankanoon.org/doc/193543132/"
+  },
+  {
+    id: "j13",
+    title: "Shreya Singhal v. Union of India",
+    court: "Supreme Court",
+    year: 2015,
+    summary: "Struck down Section 66A of the IT Act as unconstitutional for being vague and overbroad, violating free speech. The Court distinguished between discussion, advocacy, and incitement, protecting online free speech.",
+    legalPrinciples: ["Online Free Speech", "Vagueness Doctrine", "Chilling Effect on Speech"],
+    category: "Digital Rights",
+    link: "https://indiankanoon.org/doc/110813550/"
+  },
+  {
+    id: "j14",
+    title: "Common Cause v. Union of India",
+    court: "Supreme Court",
+    year: 2018,
+    summary: "Recognized the right to die with dignity as a fundamental right. The Court allowed passive euthanasia and laid down guidelines for living wills (advance medical directives), giving individuals control over end-of-life decisions.",
+    legalPrinciples: ["Right to Die with Dignity", "Passive Euthanasia", "Living Will"],
+    category: "Right to Life",
+    link: "https://indiankanoon.org/doc/184449972/"
+  },
+  {
+    id: "j15",
+    title: "Shayara Bano v. Union of India",
+    court: "Supreme Court",
+    year: 2017,
+    summary: "Declared instant Triple Talaq (talaq-e-biddat) as unconstitutional and violative of Article 14. The practice was held to be arbitrary and not an essential religious practice, leading to the Muslim Women (Protection of Rights on Marriage) Act, 2019.",
+    legalPrinciples: ["Gender Justice", "Essential Religious Practice Test", "Arbitrariness"],
+    category: "Personal Law",
+    link: "https://indiankanoon.org/doc/115701246/"
+  },
+  {
+    id: "j16",
+    title: "Joseph Shine v. Union of India",
+    court: "Supreme Court",
+    year: 2018,
+    summary: "Struck down Section 497 of IPC that criminalized adultery, holding it unconstitutional for treating women as chattels of their husbands. The Court recognized women's sexual autonomy and equality in marriage.",
+    legalPrinciples: ["Women's Sexual Autonomy", "Equality in Marriage", "Decriminalization"],
+    category: "Women's Rights",
+    link: "https://indiankanoon.org/doc/30275958/"
   },
 ];
 
@@ -392,30 +515,44 @@ export default function Explore() {
             <div>
               <h3 className="font-display font-semibold text-lg mb-4 flex items-center gap-2">
                 <Scale className="h-5 w-5 text-gold" />
-                Landmark Judgments
+                Landmark Judgments ({judgments.length})
               </h3>
 
-              <div className="space-y-3">
+              <div className="space-y-3 max-h-[calc(100vh-300px)] overflow-y-auto pr-2">
                 {judgments.map((judgment) => (
-                  <Card key={judgment.id} variant="default" className="p-4">
-                    <h4 className="font-semibold text-sm mb-1 line-clamp-2">
-                      {judgment.title}
-                    </h4>
+                  <Card key={judgment.id} variant="default" className="p-4 hover:shadow-md transition-shadow group">
+                    <div className="flex items-start justify-between gap-2 mb-1">
+                      <h4 className="font-semibold text-sm line-clamp-2 group-hover:text-gold transition-colors">
+                        {judgment.title}
+                      </h4>
+                    </div>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
-                      <span>{judgment.court}</span>
+                      <Badge variant="outline" className="text-[10px] py-0">{judgment.category}</Badge>
                       <span>•</span>
                       <span>{judgment.year}</span>
                     </div>
-                    <p className="text-xs text-muted-foreground line-clamp-2">
+                    <p className="text-xs text-muted-foreground mb-3 line-clamp-3">
                       {judgment.summary}
                     </p>
+                    <div className="flex flex-wrap gap-1 mb-3">
+                      {judgment.legalPrinciples.slice(0, 2).map((principle) => (
+                        <Badge key={principle} variant="gold" className="text-[10px] py-0">
+                          {principle}
+                        </Badge>
+                      ))}
+                      {judgment.legalPrinciples.length > 2 && (
+                        <Badge variant="outline" className="text-[10px] py-0">
+                          +{judgment.legalPrinciples.length - 2}
+                        </Badge>
+                      )}
+                    </div>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="mt-2 p-0 h-auto text-xs text-gold hover:text-gold-dark hover:bg-transparent"
+                      className="p-0 h-auto text-xs text-gold hover:text-gold-dark hover:bg-transparent"
                       onClick={() => handleExternalLink(judgment.link)}
                     >
-                      View on SCI <ExternalLink className="h-3 w-3 ml-1" />
+                      Read Full Judgment <ExternalLink className="h-3 w-3 ml-1" />
                     </Button>
                   </Card>
                 ))}
