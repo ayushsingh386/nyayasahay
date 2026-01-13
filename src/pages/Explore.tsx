@@ -192,7 +192,7 @@ const judgments = [
     court: "Supreme Court",
     year: 1973,
     summary: "Established the Basic Structure doctrine limiting Parliament's amending power.",
-    link: "https://main.sci.gov.in/"
+    link: "https://indiankanoon.org/doc/257876/"
   },
   {
     id: "j2",
@@ -200,7 +200,7 @@ const judgments = [
     court: "Supreme Court",
     year: 1978,
     summary: "Expanded the scope of Article 21, right to life includes right to live with dignity.",
-    link: "https://main.sci.gov.in/"
+    link: "https://indiankanoon.org/doc/1766147/"
   },
   {
     id: "j3",
@@ -208,7 +208,7 @@ const judgments = [
     court: "Supreme Court",
     year: 1997,
     summary: "Guidelines against sexual harassment at workplace, led to POSH Act.",
-    link: "https://main.sci.gov.in/"
+    link: "https://indiankanoon.org/doc/1031794/"
   },
   {
     id: "j4",
@@ -216,7 +216,7 @@ const judgments = [
     court: "Supreme Court",
     year: 2017,
     summary: "Right to Privacy declared a fundamental right under Article 21.",
-    link: "https://main.sci.gov.in/"
+    link: "https://indiankanoon.org/doc/127517806/"
   },
   {
     id: "j5",
@@ -224,7 +224,7 @@ const judgments = [
     court: "Supreme Court",
     year: 2018,
     summary: "Decriminalized consensual homosexual acts by reading down Section 377 of IPC.",
-    link: "https://main.sci.gov.in/"
+    link: "https://indiankanoon.org/doc/168671544/"
   },
   {
     id: "j6",
@@ -232,7 +232,7 @@ const judgments = [
     court: "Supreme Court",
     year: 2018,
     summary: "Sabarimala case - Women of all ages allowed entry into Sabarimala temple.",
-    link: "https://main.sci.gov.in/"
+    link: "https://indiankanoon.org/doc/163639357/"
   },
 ];
 
