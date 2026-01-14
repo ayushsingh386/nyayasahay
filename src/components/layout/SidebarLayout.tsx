@@ -19,10 +19,10 @@ export function SidebarLayout({ children, showFooter = true }: SidebarLayoutProp
   const { setMode } = useNavigationMode();
 
   return (
-    <SidebarProvider defaultOpen={false}>
+    <SidebarProvider defaultOpen={true}>
       <div className="flex min-h-screen w-full">
         <AppSidebar />
-        <SidebarInset className="flex flex-col">
+        <SidebarInset className="flex flex-col flex-1 min-w-0">
           {/* Top Bar */}
           <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4">
             <SidebarTrigger className="-ml-1" />
@@ -45,7 +45,7 @@ export function SidebarLayout({ children, showFooter = true }: SidebarLayoutProp
           </header>
 
           {/* Main Content */}
-          <main className="flex-1 w-full overflow-x-hidden">
+          <main className="flex-1 w-full overflow-x-hidden overflow-y-auto">
             {children}
           </main>
 

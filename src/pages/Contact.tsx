@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { ScrollReveal, StaggerReveal } from '@/hooks/useScrollReveal';
 import { 
   Mail, 
   Phone, 
@@ -67,21 +68,24 @@ export default function Contact() {
   return (
     <Layout>
       <div className="container mx-auto px-4 py-12 max-w-6xl">
-        <div className="text-center mb-12">
-          <div className="flex justify-center mb-4">
-            <div className="h-16 w-16 rounded-full bg-gold/10 flex items-center justify-center">
-              <MessageSquare className="h-8 w-8 text-gold" />
+        <ScrollReveal animation="fade-up">
+          <div className="text-center mb-12">
+            <div className="flex justify-center mb-4">
+              <div className="h-16 w-16 rounded-full bg-gold/10 flex items-center justify-center">
+                <MessageSquare className="h-8 w-8 text-gold" />
+              </div>
             </div>
+            <h1 className="font-display text-4xl font-bold mb-4">Contact Us</h1>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Have questions about NyayaSahay? We're here to help. Reach out to us and our team will respond as soon as possible.
+            </p>
           </div>
-          <h1 className="font-display text-4xl font-bold mb-4">Contact Us</h1>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Have questions about NyayaSahay? We're here to help. Reach out to us and our team will respond as soon as possible.
-          </p>
-        </div>
+        </ScrollReveal>
 
         <div className="grid md:grid-cols-3 gap-8">
           {/* Contact Information */}
-          <div className="space-y-6">
+          <ScrollReveal animation="fade-left" delay={100}>
+            <div className="space-y-6">
             <Card>
               <CardContent className="p-6">
                 <div className="flex items-start gap-4">
@@ -155,11 +159,13 @@ export default function Contact() {
                 </div>
               </CardContent>
             </Card>
-          </div>
+            </div>
+          </ScrollReveal>
 
           {/* Contact Form */}
-          <div className="md:col-span-2">
-            <Card>
+          <ScrollReveal animation="fade-right" delay={200}>
+            <div className="md:col-span-2">
+              <Card>
               <CardHeader>
                 <CardTitle>Send us a Message</CardTitle>
                 <CardDescription>
@@ -240,8 +246,9 @@ export default function Contact() {
                   </Button>
                 </form>
               </CardContent>
-            </Card>
-          </div>
+              </Card>
+            </div>
+          </ScrollReveal>
         </div>
       </div>
     </Layout>

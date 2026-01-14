@@ -19,6 +19,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
+import { ScrollReveal, StaggerReveal } from '@/hooks/useScrollReveal';
 import { 
   Newspaper, 
   Calendar, 
@@ -270,18 +271,19 @@ export default function LegalNews() {
   return (
     <Layout>
       <div className="container mx-auto px-4 py-8 max-w-6xl">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-          <div>
-            <h1 className="font-display text-3xl font-bold text-foreground">{t('news.title')}</h1>
-            <p className="text-muted-foreground mt-1">{t('news.subtitle')}</p>
-            {lastUpdated && (
-              <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
-                <Clock className="h-3 w-3" />
-                Last updated: {format(lastUpdated, 'MMM d, yyyy h:mm a')}
-              </p>
-            )}
-          </div>
-          <div className="flex gap-2">
+        <ScrollReveal animation="fade-up">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+            <div>
+              <h1 className="font-display text-3xl font-bold text-foreground">{t('news.title')}</h1>
+              <p className="text-muted-foreground mt-1">{t('news.subtitle')}</p>
+              {lastUpdated && (
+                <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
+                  <Clock className="h-3 w-3" />
+                  Last updated: {format(lastUpdated, 'MMM d, yyyy h:mm a')}
+                </p>
+              )}
+            </div>
+            <div className="flex gap-2">
             <Button 
               variant="outline" 
               className="gap-2"
@@ -368,7 +370,8 @@ export default function LegalNews() {
               </Dialog>
             )}
           </div>
-        </div>
+          </div>
+        </ScrollReveal>
 
         {/* Loading State */}
         {isLoading && (

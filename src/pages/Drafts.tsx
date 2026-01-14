@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { ScrollReveal, StaggerReveal } from "@/hooks/useScrollReveal";
 import { 
   FileText, 
   ChevronRight, 
@@ -494,39 +495,44 @@ NOTE: This is legal information only — not legal advice. Please consult a qual
     <Layout>
       <div className="container py-12 md:py-20">
         {/* Header */}
-        <div className="text-center mb-12">
-          <Badge variant="gold" className="mb-4">
-            <FileText className="h-3 w-3 mr-1" />
-            Draft Generator
-          </Badge>
-          <h1 className="font-display text-3xl md:text-4xl font-bold mb-4">
-            Generate Legal Drafts
-          </h1>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Create professional legal documents from templates based on Indian laws. 
-            Fill in your details and download ready-to-use drafts.
-          </p>
-        </div>
+        <ScrollReveal animation="fade-up">
+          <div className="text-center mb-12">
+            <Badge variant="gold" className="mb-4">
+              <FileText className="h-3 w-3 mr-1" />
+              Draft Generator
+            </Badge>
+            <h1 className="font-display text-3xl md:text-4xl font-bold mb-4">
+              Generate Legal Drafts
+            </h1>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              Create professional legal documents from templates based on Indian laws. 
+              Fill in your details and download ready-to-use drafts.
+            </p>
+          </div>
+        </ScrollReveal>
 
         {!selectedTemplate ? (
           <>
             {/* Category Filter */}
-            <div className="flex flex-wrap gap-2 justify-center mb-8">
-              {categories.map((category) => (
-                <Button
-                  key={category}
-                  variant={selectedCategory === category ? "hero" : "outline"}
-                  size="sm"
-                  onClick={() => setSelectedCategory(category)}
-                >
-                  {category}
-                </Button>
-              ))}
-            </div>
+            <ScrollReveal animation="fade-up" delay={100}>
+              <div className="flex flex-wrap gap-2 justify-center mb-8">
+                {categories.map((category) => (
+                  <Button
+                    key={category}
+                    variant={selectedCategory === category ? "hero" : "outline"}
+                    size="sm"
+                    onClick={() => setSelectedCategory(category)}
+                  >
+                    {category}
+                  </Button>
+                ))}
+              </div>
+            </ScrollReveal>
 
             {/* Template Grid */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredTemplates.map((template) => {
+            <ScrollReveal animation="fade-up" delay={200}>
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredTemplates.map((template) => {
                 const Icon = template.icon;
                 return (
                   <Card
@@ -556,7 +562,8 @@ NOTE: This is legal information only — not legal advice. Please consult a qual
                   </Card>
                 );
               })}
-            </div>
+              </div>
+            </ScrollReveal>
           </>
         ) : generatedDraft ? (
           /* Generated Draft View */
