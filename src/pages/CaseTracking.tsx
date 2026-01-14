@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { ScrollReveal } from '@/hooks/useScrollReveal';
 import { 
   Plus, 
   FileText, 
@@ -237,12 +238,13 @@ export default function CaseTracking() {
   return (
     <Layout>
       <div className="container mx-auto px-4 py-8 max-w-7xl">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-          <div>
-            <h1 className="font-display text-3xl font-bold text-foreground">Case Tracking</h1>
-            <p className="text-muted-foreground mt-1">Monitor your registered cases in real-time</p>
-          </div>
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <ScrollReveal animation="fade-up">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+            <div>
+              <h1 className="font-display text-3xl font-bold text-foreground">Case Tracking</h1>
+              <p className="text-muted-foreground mt-1">Monitor your registered cases in real-time</p>
+            </div>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button className="bg-gold hover:bg-gold-dark text-navy">
                 <Plus className="h-4 w-4 mr-2" />
@@ -326,8 +328,10 @@ export default function CaseTracking() {
               </div>
             </DialogContent>
           </Dialog>
-        </div>
+          </div>
+        </ScrollReveal>
 
+        <ScrollReveal animation="fade-up" delay={100}>
         {cases.length === 0 ? (
           <Card className="border-dashed">
             <CardContent className="flex flex-col items-center justify-center py-12">
@@ -482,6 +486,7 @@ export default function CaseTracking() {
             </div>
           </div>
         )}
+        </ScrollReveal>
       </div>
     </Layout>
   );

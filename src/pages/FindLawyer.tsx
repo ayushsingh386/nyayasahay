@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
+import { ScrollReveal, StaggerReveal } from '@/hooks/useScrollReveal';
 import { 
   Search, 
   Star, 
@@ -222,15 +223,18 @@ export default function FindLawyer() {
   return (
     <Layout>
       <div className="container mx-auto px-4 py-8 max-w-7xl">
-        <div className="mb-8">
-          <h1 className="font-display text-3xl font-bold text-foreground">Find a Lawyer</h1>
-          <p className="text-muted-foreground mt-1">
-            Connect with experienced legal professionals for your case
-          </p>
-        </div>
+        <ScrollReveal animation="fade-up">
+          <div className="mb-8">
+            <h1 className="font-display text-3xl font-bold text-foreground">Find a Lawyer</h1>
+            <p className="text-muted-foreground mt-1">
+              Connect with experienced legal professionals for your case
+            </p>
+          </div>
+        </ScrollReveal>
 
         {/* Search & Filters */}
-        <Card className="mb-8">
+        <ScrollReveal animation="fade-up" delay={100}>
+          <Card className="mb-8">
           <CardContent className="p-4">
             <div className="flex flex-col md:flex-row gap-4">
               <div className="flex-1 relative">
@@ -307,14 +311,16 @@ export default function FindLawyer() {
             )}
           </CardContent>
         </Card>
+        </ScrollReveal>
 
-        {/* Results Count */}
-        <p className="text-sm text-muted-foreground mb-4">
-          Showing {filteredLawyers.length} lawyer{filteredLawyers.length !== 1 ? 's' : ''}
-        </p>
+        <ScrollReveal animation="fade-up" delay={200}>
+          {/* Results Count */}
+          <p className="text-sm text-muted-foreground mb-4">
+            Showing {filteredLawyers.length} lawyer{filteredLawyers.length !== 1 ? 's' : ''}
+          </p>
 
-        {/* Lawyers Grid */}
-        {filteredLawyers.length === 0 ? (
+          {/* Lawyers Grid */}
+          {filteredLawyers.length === 0 ? (
           <Card className="border-dashed">
             <CardContent className="flex flex-col items-center justify-center py-12">
               <Scale className="h-12 w-12 text-muted-foreground mb-4" />
@@ -480,6 +486,7 @@ export default function FindLawyer() {
             ))}
           </div>
         )}
+        </ScrollReveal>
       </div>
     </Layout>
   );

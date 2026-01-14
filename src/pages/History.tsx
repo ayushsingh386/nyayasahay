@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { ScrollReveal } from "@/hooks/useScrollReveal";
 import { 
   History as HistoryIcon, 
   Search, 
@@ -137,21 +138,24 @@ export default function History() {
     <Layout>
       <div className="container py-12 md:py-20">
         {/* Header */}
-        <div className="text-center mb-12">
-          <Badge variant="gold" className="mb-4">
-            <HistoryIcon className="h-3 w-3 mr-1" />
-            Activity History
-          </Badge>
-          <h1 className="font-display text-3xl md:text-4xl font-bold mb-4">
-            Your History
-          </h1>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            View your past conversations, generated drafts, and uploaded documents.
-          </p>
-        </div>
+        <ScrollReveal animation="fade-up">
+          <div className="text-center mb-12">
+            <Badge variant="gold" className="mb-4">
+              <HistoryIcon className="h-3 w-3 mr-1" />
+              Activity History
+            </Badge>
+            <h1 className="font-display text-3xl md:text-4xl font-bold mb-4">
+              Your History
+            </h1>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              View your past conversations, generated drafts, and uploaded documents.
+            </p>
+          </div>
+        </ScrollReveal>
 
         {/* Search & Filters */}
-        <div className="max-w-3xl mx-auto mb-8">
+        <ScrollReveal animation="fade-up" delay={100}>
+          <div className="max-w-3xl mx-auto mb-8">
           <div className="relative mb-4">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
@@ -180,11 +184,13 @@ export default function History() {
               </Button>
             ))}
           </div>
-        </div>
+          </div>
+        </ScrollReveal>
 
         {/* History List */}
-        <div className="max-w-3xl mx-auto">
-          {filteredHistory.length === 0 ? (
+        <ScrollReveal animation="fade-up" delay={200}>
+          <div className="max-w-3xl mx-auto">
+            {filteredHistory.length === 0 ? (
             <Card variant="default" className="text-center p-12">
               <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
                 <HistoryIcon className="h-8 w-8 text-muted-foreground" />
@@ -300,7 +306,8 @@ export default function History() {
               ))}
             </div>
           )}
-        </div>
+          </div>
+        </ScrollReveal>
       </div>
     </Layout>
   );
