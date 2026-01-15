@@ -175,6 +175,25 @@ export default function CaseTracking() {
     return `CASE/${year}/${random}`;
   };
 
+  const sendCaseUpdateEmail = async (caseTitle: string, updateTitle: string, updateDescription?: string) => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      await supabase.functions.invoke('send-notification-email', {
+        body: {
+          type: 'case_update',
+          userId: user!.id,
+          caseTitle,
+          updateTitle,
+          updateDescription,
+        },
+      });
+    } catch (error) {
+      console.error('Failed to send email notification:', error);
+    }
+  };
+
   const handleCreateCase = async () => {
     if (!newCase.title || !newCase.case_type) {
       toast({
@@ -205,6 +224,13 @@ export default function CaseTracking() {
         title: 'Case Registered',
         description: `Case "${newCase.title}" has been registered successfully.`,
       });
+
+      // Send email notification
+      await sendCaseUpdateEmail(
+        newCase.title,
+        'Case Registered',
+        `Your case "${newCase.title}" has been registered successfully. Case number: ${data.case_number}`
+      );
 
       setCases((prev) => [data, ...prev]);
       setNewCase({ title: '', description: '', case_type: '', court_name: '', next_hearing_date: '' });
