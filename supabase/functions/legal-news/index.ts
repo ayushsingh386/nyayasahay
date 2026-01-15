@@ -245,6 +245,31 @@ Return ONLY valid JSON array, no other text.
 
     console.log(`Returning ${newsItems.length} news items for user:`, user.id);
 
+    // Send email notifications to subscribed users for breaking news
+    const breakingNews = newsItems.filter(item => item.isBreaking);
+    if (breakingNews.length > 0) {
+      const supabaseServiceClient = createClient(
+        supabaseUrl,
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+      );
+
+      for (const news of breakingNews) {
+        try {
+          await supabaseServiceClient.functions.invoke('send-notification-email', {
+            body: {
+              type: 'news',
+              category: news.category,
+              title: news.title,
+              summary: news.summary,
+            },
+          });
+          console.log('Sent email notification for breaking news:', news.title);
+        } catch (emailError) {
+          console.error('Failed to send news email notification:', emailError);
+        }
+      }
+    }
+
     return new Response(JSON.stringify({ 
       news: newsItems,
       citations: citations,
