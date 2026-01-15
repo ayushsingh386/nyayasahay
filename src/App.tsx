@@ -12,6 +12,7 @@ import Drafts from "./pages/Drafts";
 import Explore from "./pages/Explore";
 import History from "./pages/History";
 import Auth from "./pages/Auth";
+import Profile from "./pages/Profile";
 import CaseTracking from "./pages/CaseTracking";
 import FindLawyer from "./pages/FindLawyer";
 import LegalNews from "./pages/LegalNews";
@@ -38,6 +39,7 @@ const App = () => (
             <Route path="/explore" element={<Explore />} />
             <Route path="/history" element={<History />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/profile" element={<Profile />} />
             <Route path="/cases" element={<CaseTracking />} />
             <Route path="/find-lawyer" element={<FindLawyer />} />
             <Route path="/news" element={<LegalNews />} />

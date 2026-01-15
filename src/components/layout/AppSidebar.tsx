@@ -15,6 +15,7 @@ import {
   Settings
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/hooks/useProfile";
 import { useLanguage } from "@/hooks/useLanguage";
 import {
   Sidebar,
@@ -30,15 +31,30 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 
 export function AppSidebar() {
   const location = useLocation();
   const { user, signOut } = useAuth();
+  const { profile } = useProfile();
   const { t } = useLanguage();
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
+
+  const getInitials = () => {
+    if (profile?.display_name) {
+      return profile.display_name.slice(0, 2).toUpperCase();
+    }
+    if (profile?.email) {
+      return profile.email.slice(0, 2).toUpperCase();
+    }
+    if (user?.email) {
+      return user.email.slice(0, 2).toUpperCase();
+    }
+    return 'U';
+  };
 
   const mainNavItems = [
     { path: "/", label: "Home", icon: Home },
@@ -145,11 +161,26 @@ export function AppSidebar() {
           {user ? (
             <>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip={user.email || "Profile"}>
-                  <div className="h-5 w-5 rounded-full bg-gold/20 flex items-center justify-center shrink-0">
-                    <User className="h-3 w-3 text-gold" />
-                  </div>
-                  <span className="truncate text-xs">{user.email}</span>
+                <SidebarMenuButton asChild tooltip={profile?.display_name || user.email || "Profile"}>
+                  <Link to="/profile" className="flex items-center gap-2">
+                    <Avatar className="h-6 w-6 shrink-0">
+                      <AvatarImage src={profile?.avatar_url || ''} alt="Profile" />
+                      <AvatarFallback className="text-xs bg-gold/20 text-gold">
+                        {getInitials()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="truncate text-xs">
+                      {profile?.display_name || user.email}
+                    </span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Settings">
+                  <Link to="/profile">
+                    <Settings className="h-4 w-4" />
+                    <span>Settings</span>
+                  </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
