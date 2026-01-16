@@ -8,3 +8,9 @@ verify_jwt = false
 
 [functions.analyze-document]
 verify_jwt = false
+
+[functions.send-notification-email]
+verify_jwt = false
+
+[functions.hearing-reminders]
+verify_jwt = false
