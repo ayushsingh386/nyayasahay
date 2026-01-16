@@ -6,7 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 export interface Notification {
   id: string;
   user_id: string;
-  type: 'case_update' | 'news_alert' | 'lawyer_message' | 'system';
+  type: 'case_update' | 'news_alert' | 'lawyer_message' | 'system' | 'hearing_reminder';
   title: string;
   message: string;
   link: string | null;

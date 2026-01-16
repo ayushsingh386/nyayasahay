@@ -19,7 +19,8 @@ import {
   MessageSquare, 
   Info,
   CheckCheck,
-  Loader2
+  Loader2,
+  Calendar
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -29,6 +30,7 @@ const notificationIcons: Record<AppNotification['type'], React.ElementType> = {
   news_alert: Newspaper,
   lawyer_message: MessageSquare,
   system: Info,
+  hearing_reminder: Calendar,
 };
 
 const notificationColors: Record<AppNotification['type'], string> = {
@@ -36,6 +38,7 @@ const notificationColors: Record<AppNotification['type'], string> = {
   news_alert: 'bg-green-500/10 text-green-600',
   lawyer_message: 'bg-purple-500/10 text-purple-600',
   system: 'bg-gray-500/10 text-gray-600',
+  hearing_reminder: 'bg-orange-500/10 text-orange-600',
 };
 
 export function NotificationCenter() {
