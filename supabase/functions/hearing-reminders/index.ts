@@ -76,16 +76,32 @@ serve(async (req) => {
 
         // Send email notification if Resend is configured
         if (resendApiKey) {
-          // Get user profile with email
+          // Get user profile with email and SMS settings
           const { data: profile, error: profileError } = await supabase
             .from("profiles")
-            .select("email, display_name")
+            .select("email, display_name, phone_number, sms_notifications_enabled")
             .eq("user_id", caseData.user_id)
             .single();
 
           if (profileError || !profile?.email) {
             console.error("Failed to get user profile:", profileError);
             continue;
+          }
+
+          // Send SMS if enabled
+          if (profile.sms_notifications_enabled && profile.phone_number) {
+            try {
+              await supabase.functions.invoke('send-sms-notification', {
+                body: {
+                  type: 'hearing_reminder',
+                  userId: caseData.user_id,
+                  message: `Your hearing for "${caseData.title}" (Case #${caseData.case_number}) is tomorrow${caseData.court_name ? ` at ${caseData.court_name}` : ""}. Please prepare all documents.`,
+                },
+              });
+              console.log(`SMS sent for case ${caseData.case_number}`);
+            } catch (smsError) {
+              console.error(`Failed to send SMS for case ${caseData.case_number}:`, smsError);
+            }
           }
 
           const hearingDate = new Date(caseData.next_hearing_date).toLocaleDateString('en-IN', {

@@ -9,6 +9,8 @@ export interface Profile {
   email: string | null;
   display_name: string | null;
   avatar_url: string | null;
+  phone_number: string | null;
+  sms_notifications_enabled: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -49,7 +51,7 @@ export function useProfile() {
     fetchProfile();
   }, [fetchProfile]);
 
-  const updateProfile = async (updates: Partial<Pick<Profile, 'display_name' | 'avatar_url'>>) => {
+  const updateProfile = async (updates: Partial<Pick<Profile, 'display_name' | 'avatar_url' | 'phone_number' | 'sms_notifications_enabled'>>) => {
     if (!user) return { error: new Error('Not authenticated') };
 
     try {

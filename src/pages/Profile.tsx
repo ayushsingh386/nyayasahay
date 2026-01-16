@@ -10,7 +10,8 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
-import { User, Mail, Camera, Loader2, Save } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { User, Mail, Camera, Loader2, Save, Phone, MessageSquare } from 'lucide-react';
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -19,12 +20,16 @@ const Profile = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [displayName, setDisplayName] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [smsEnabled, setSmsEnabled] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
-    if (profile?.display_name) {
-      setDisplayName(profile.display_name);
+    if (profile) {
+      setDisplayName(profile.display_name || '');
+      setPhoneNumber(profile.phone_number || '');
+      setSmsEnabled(profile.sms_notifications_enabled || false);
     }
   }, [profile]);
 
@@ -36,7 +41,11 @@ const Profile = () => {
 
   const handleSaveProfile = async () => {
     setSaving(true);
-    await updateProfile({ display_name: displayName || null });
+    await updateProfile({ 
+      display_name: displayName || null,
+      phone_number: phoneNumber || null,
+      sms_notifications_enabled: smsEnabled,
+    });
     setSaving(false);
   };
 
@@ -137,7 +146,7 @@ const Profile = () => {
         </ScrollReveal>
 
         <ScrollReveal animation="fade-up" delay={200}>
-          <Card>
+          <Card className="mb-6">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Mail className="w-5 h-5" />
@@ -177,26 +186,81 @@ const Profile = () => {
                   This name will be displayed across the application
                 </p>
               </div>
-
-              <Button
-                onClick={handleSaveProfile}
-                disabled={saving}
-                className="w-full sm:w-auto"
-              >
-                {saving ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-4 h-4 mr-2" />
-                    Save Changes
-                  </>
-                )}
-              </Button>
             </CardContent>
           </Card>
+        </ScrollReveal>
+
+        <ScrollReveal animation="fade-up" delay={300}>
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MessageSquare className="w-5 h-5" />
+                SMS Notifications
+              </CardTitle>
+              <CardDescription>
+                Receive critical alerts via SMS for hearing reminders and urgent updates
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="phoneNumber">Phone Number</Label>
+                <div className="flex gap-2">
+                  <div className="flex items-center px-3 bg-muted rounded-md border">
+                    <Phone className="w-4 h-4 text-muted-foreground" />
+                  </div>
+                  <Input
+                    id="phoneNumber"
+                    type="tel"
+                    placeholder="+91 98765 43210"
+                    value={phoneNumber}
+                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    className="flex-1"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Enter your phone number with country code (e.g., +91 for India)
+                </p>
+              </div>
+
+              <Separator />
+
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label htmlFor="smsEnabled">Enable SMS Notifications</Label>
+                  <p className="text-xs text-muted-foreground">
+                    Get SMS alerts for hearing reminders 24 hours before your court date
+                  </p>
+                </div>
+                <Switch
+                  id="smsEnabled"
+                  checked={smsEnabled}
+                  onCheckedChange={setSmsEnabled}
+                  disabled={!phoneNumber}
+                />
+              </div>
+            </CardContent>
+          </Card>
+        </ScrollReveal>
+
+        <ScrollReveal animation="fade-up" delay={400}>
+          <Button
+            onClick={handleSaveProfile}
+            disabled={saving}
+            className="w-full sm:w-auto"
+            size="lg"
+          >
+            {saving ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              <>
+                <Save className="w-4 h-4 mr-2" />
+                Save All Changes
+              </>
+            )}
+          </Button>
         </ScrollReveal>
       </div>
     </SidebarLayout>
