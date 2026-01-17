@@ -12,9 +12,50 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+
+  // Authentication check - require either valid user JWT, service role key, or anon key (for cron)
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader?.startsWith("Bearer ")) {
+    console.error("Missing or invalid authorization header");
+    return new Response(
+      JSON.stringify({ error: "Unauthorized - Missing authorization" }),
+      { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+
+  const token = authHeader.replace("Bearer ", "");
+  
+  // Check if it's the service role key (for internal edge function calls) or anon key (for cron job)
+  const isServiceRole = token === supabaseServiceKey;
+  const isAnonKey = token === supabaseAnonKey;
+  
+  if (!isServiceRole && !isAnonKey) {
+    // Validate user JWT - but this endpoint is typically only for internal/cron use
+    const supabaseAuth = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    
+    const { data: claims, error: claimsError } = await supabaseAuth.auth.getClaims(token);
+    
+    if (claimsError || !claims?.claims?.sub) {
+      console.error("Invalid JWT token:", claimsError);
+      return new Response(
+        JSON.stringify({ error: "Unauthorized - Invalid token" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+    
+    console.log("Authenticated user:", claims.claims.sub);
+  } else if (isServiceRole) {
+    console.log("Authenticated via service role key");
+  } else if (isAnonKey) {
+    console.log("Authenticated via anon key (cron job)");
+  }
+
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
     const appUrl = Deno.env.get("APP_URL") || "https://nyayasahay.lovable.app";
 
@@ -23,7 +64,6 @@ serve(async (req) => {
     // Get current time and 24-25 hours from now
     const now = new Date();
     const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-    const tomorrowPlus1Hour = new Date(now.getTime() + 25 * 60 * 60 * 1000);
 
     // Format dates for PostgreSQL
     const tomorrowStr = tomorrow.toISOString().split('T')[0];
@@ -88,7 +128,7 @@ serve(async (req) => {
             continue;
           }
 
-          // Send SMS if enabled
+          // Send SMS if enabled - use service role key for internal call
           if (profile.sms_notifications_enabled && profile.phone_number) {
             try {
               await supabase.functions.invoke('send-sms-notification', {

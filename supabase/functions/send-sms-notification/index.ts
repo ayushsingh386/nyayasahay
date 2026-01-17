@@ -20,12 +20,50 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+
+  // Authentication check - require either valid user JWT or service role key
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader?.startsWith("Bearer ")) {
+    console.error("Missing or invalid authorization header");
+    return new Response(
+      JSON.stringify({ error: "Unauthorized - Missing authorization" }),
+      { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+
+  const token = authHeader.replace("Bearer ", "");
+  
+  // Check if it's the service role key (for internal edge function calls)
+  const isServiceRole = token === supabaseServiceKey;
+  
+  if (!isServiceRole) {
+    // Validate user JWT
+    const supabaseAuth = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    
+    const { data: claims, error: claimsError } = await supabaseAuth.auth.getClaims(token);
+    
+    if (claimsError || !claims?.claims?.sub) {
+      console.error("Invalid JWT token:", claimsError);
+      return new Response(
+        JSON.stringify({ error: "Unauthorized - Invalid token" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+    
+    console.log("Authenticated user:", claims.claims.sub);
+  } else {
+    console.log("Authenticated via service role key");
+  }
+
   try {
     const twilioAccountSid = Deno.env.get("TWILIO_ACCOUNT_SID");
     const twilioAuthToken = Deno.env.get("TWILIO_AUTH_TOKEN");
     const twilioPhoneNumber = Deno.env.get("TWILIO_PHONE_NUMBER");
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
     if (!twilioAccountSid || !twilioAuthToken || !twilioPhoneNumber) {
       console.error("Twilio credentials not configured");
@@ -89,7 +127,7 @@ serve(async (req) => {
 
     // Send SMS via Twilio API
     const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${twilioAccountSid}/Messages.json`;
-    const authHeader = btoa(`${twilioAccountSid}:${twilioAuthToken}`);
+    const twilioAuthHeader = btoa(`${twilioAccountSid}:${twilioAuthToken}`);
 
     const formData = new URLSearchParams();
     formData.append("To", formattedPhone);
@@ -99,7 +137,7 @@ serve(async (req) => {
     const twilioResponse = await fetch(twilioUrl, {
       method: "POST",
       headers: {
-        "Authorization": `Basic ${authHeader}`,
+        "Authorization": `Basic ${twilioAuthHeader}`,
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: formData.toString(),
