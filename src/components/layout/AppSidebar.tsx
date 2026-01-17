@@ -1,6 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
 import { 
-  Scale, 
   MessageSquare, 
   FileText, 
   BookOpen, 
@@ -14,6 +13,7 @@ import {
   User,
   Settings
 } from "lucide-react";
+import logoScales from "@/assets/logo-scales.png";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -77,8 +77,8 @@ export function AppSidebar() {
       {/* Header with Logo */}
       <SidebarHeader className="p-3">
         <Link to="/" className="flex items-center gap-2 group">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-hero">
-            <Scale className="h-5 w-5 text-gold" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-hero overflow-hidden">
+            <img src={logoScales} alt="NyayaSahay Logo" className="h-7 w-7 object-contain" />
           </div>
           <div className={cn(
             "transition-opacity duration-200",
