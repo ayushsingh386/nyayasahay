@@ -130,7 +130,7 @@ export default function Index() {
                 </Button>
               </Link>
               <Link to="/explore">
-                <Button variant="outline" size="lg" className="w-full sm:w-auto border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground group transition-all duration-300 hover:border-gold">
+                <Button variant="outline" size="lg" className="w-full sm:w-auto border-primary-foreground/30 text-primary-foreground bg-transparent hover:bg-transparent hover:text-gold group transition-all duration-300 hover:border-gold">
                   <BookOpen className="h-5 w-5 transition-transform group-hover:scale-110" />
                   {t('hero.exploreLaws')}
                 </Button>
