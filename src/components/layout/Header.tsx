@@ -8,7 +8,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/hooks/useLanguage";
 import { NotificationCenter } from "@/components/NotificationCenter";
 import { useNavigationMode } from "./Layout";
-import logoScales from "@/assets/logo-scales.png";
+import { Scale as ScaleLogo } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -64,8 +64,8 @@ export function Header() {
 
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2 group shrink-0 transition-transform duration-300 hover:scale-105">
-          <div className="flex h-8 w-8 md:h-10 md:w-10 items-center justify-center rounded-lg bg-gradient-hero transition-all duration-300 group-hover:shadow-gold overflow-hidden">
-            <img src={logoScales} alt="NyayaSahay Logo" className="h-6 w-6 md:h-8 md:w-8 object-contain transition-transform duration-300 group-hover:scale-110" />
+          <div className="flex h-8 w-8 md:h-10 md:w-10 items-center justify-center rounded-lg bg-gradient-hero transition-all duration-300 group-hover:shadow-gold">
+            <ScaleLogo className="h-5 w-5 md:h-6 md:w-6 text-primary-foreground transition-transform duration-300 group-hover:scale-110" />
           </div>
           <div>
             <span className="font-display text-base sm:text-lg md:text-xl font-bold text-foreground">
