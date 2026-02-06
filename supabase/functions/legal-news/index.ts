@@ -6,6 +6,10 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Rate limit configuration: 10 requests per hour per user
+const RATE_LIMIT_MAX_REQUESTS = 10;
+const RATE_LIMIT_WINDOW_MINUTES = 60;
+
 interface NewsItem {
   id: string;
   title: string;
@@ -105,7 +109,40 @@ serve(async (req) => {
       });
     }
 
-    // 3. Validate input - category filter
+    // 3. Check rate limit using service role client
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (supabaseServiceKey) {
+      const serviceClient = createClient(supabaseUrl, supabaseServiceKey);
+      
+      const { data: isAllowed, error: rateLimitError } = await serviceClient.rpc('check_rate_limit', {
+        p_user_id: user.id,
+        p_function_name: 'legal-news',
+        p_max_requests: RATE_LIMIT_MAX_REQUESTS,
+        p_window_minutes: RATE_LIMIT_WINDOW_MINUTES
+      });
+
+      if (rateLimitError) {
+        console.error("Rate limit check error:", rateLimitError);
+      } else if (!isAllowed) {
+        console.log(`Rate limit exceeded for user ${user.id}`);
+        return new Response(
+          JSON.stringify({ 
+            error: 'Rate limit exceeded. Please try again later.',
+            retryAfter: RATE_LIMIT_WINDOW_MINUTES * 60
+          }),
+          { 
+            status: 429, 
+            headers: { 
+              ...corsHeaders, 
+              "Content-Type": "application/json",
+              "Retry-After": String(RATE_LIMIT_WINDOW_MINUTES * 60)
+            } 
+          }
+        );
+      }
+    }
+
+    // 4. Validate input - category filter
     let categoryFilter: CategoryFilter = 'all';
     try {
       const body = await req.json();
