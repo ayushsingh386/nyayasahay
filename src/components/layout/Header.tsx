@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useLanguage } from "@/hooks/useLanguage";
 import { NotificationCenter } from "@/components/NotificationCenter";
 import { useNavigationMode } from "./Layout";
@@ -106,6 +107,9 @@ export function Header() {
         <div className="flex items-center gap-2">
           {/* Notification Center */}
           <NotificationCenter />
+
+          {/* Theme Toggle */}
+          <ThemeToggle />
 
           {/* Language Switcher */}
           <LanguageSwitcher />
