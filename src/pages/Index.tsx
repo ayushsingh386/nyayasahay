@@ -5,104 +5,96 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/hooks/useLanguage";
 import { ScrollReveal, StaggerReveal } from "@/hooks/useScrollReveal";
-import { 
-  Scale, 
-  MessageSquare, 
-  Upload, 
-  FileText, 
-  BookOpen, 
-  Shield, 
-  ArrowRight, 
-  CheckCircle2,
-  Sparkles,
-  Clock,
-  Users,
-  Gavel,
-  Briefcase,
-  Newspaper,
-  Mic,
-  ScanSearch
-} from "lucide-react";
-
+import { Scale, MessageSquare, Upload, FileText, BookOpen, Shield, ArrowRight, CheckCircle2, Sparkles, Clock, Users, Gavel, Briefcase, Newspaper, Mic, ScanSearch } from "lucide-react";
 export default function Index() {
-  const { t } = useLanguage();
-
-  const features = [
-    {
-      icon: MessageSquare,
-      title: "Legal Chat",
-      description: "Ask questions about Indian law and get grounded answers with citations from statutes and judgments.",
-      href: "/chat",
-      badge: "AI-Powered",
-    },
-    {
-      icon: Briefcase,
-      title: "Case Tracking",
-      description: "Register and track your legal cases in real-time with status updates and timeline.",
-      href: "/cases",
-      badge: "Live Tracking",
-    },
-    {
-      icon: Users,
-      title: "Find Lawyer",
-      description: "Connect with experienced legal professionals based on expertise, location, and ratings.",
-      href: "/find-lawyer",
-      badge: "Recommendation",
-    },
-    {
-      icon: FileText,
-      title: "Draft Generator",
-      description: "Generate formatted legal drafts including complaints, notices, and RTI applications.",
-      href: "/drafts",
-      badge: "Templates",
-    },
-    {
-      icon: BookOpen,
-      title: "Law Explorer",
-      description: "Browse and search through Indian statutes, acts, and landmark judgments.",
-      href: "/explore",
-      badge: "Research",
-    },
-    {
-      icon: Newspaper,
-      title: "Legal News",
-      description: "Stay updated with the latest legal news, court judgments, and policy changes.",
-      href: "/news",
-      badge: "Updates",
-    },
-  ];
-
-  const stats = [
-    { label: "Acts & Statutes", value: "200+", icon: Gavel },
-    { label: "Court Judgments", value: "10,000+", icon: Scale },
-    { label: "Questions Answered", value: "50,000+", icon: MessageSquare },
-    { label: "Users Helped", value: "25,000+", icon: Users },
-  ];
-
-  const useCases = [
-    "Tenant-landlord disputes",
-    "Consumer protection claims",
-    "RTI applications",
-    "Employment issues",
-    "Property documentation",
-    "Criminal law queries",
-  ];
-
-  const quickActions = [
-    { icon: MessageSquare, label: "Ask Legal Question", href: "/chat", color: "bg-gold/20 text-gold" },
-    { icon: ScanSearch, label: "Document Analyzer", href: "/upload", color: "bg-rose-500/20 text-rose-600" },
-    { icon: Briefcase, label: "Track My Case", href: "/cases", color: "bg-purple-500/20 text-purple-600" },
-    { icon: Users, label: "Find a Lawyer", href: "/find-lawyer", color: "bg-emerald-500/20 text-emerald-600" },
-  ];
-
-  return (
-    <Layout>
+  const {
+    t
+  } = useLanguage();
+  const features = [{
+    icon: MessageSquare,
+    title: "Legal Chat",
+    description: "Ask questions about Indian law and get grounded answers with citations from statutes and judgments.",
+    href: "/chat",
+    badge: "AI-Powered"
+  }, {
+    icon: Briefcase,
+    title: "Case Tracking",
+    description: "Register and track your legal cases in real-time with status updates and timeline.",
+    href: "/cases",
+    badge: "Live Tracking"
+  }, {
+    icon: Users,
+    title: "Find Lawyer",
+    description: "Connect with experienced legal professionals based on expertise, location, and ratings.",
+    href: "/find-lawyer",
+    badge: "Recommendation"
+  }, {
+    icon: FileText,
+    title: "Draft Generator",
+    description: "Generate formatted legal drafts including complaints, notices, and RTI applications.",
+    href: "/drafts",
+    badge: "Templates"
+  }, {
+    icon: BookOpen,
+    title: "Law Explorer",
+    description: "Browse and search through Indian statutes, acts, and landmark judgments.",
+    href: "/explore",
+    badge: "Research"
+  }, {
+    icon: Newspaper,
+    title: "Legal News",
+    description: "Stay updated with the latest legal news, court judgments, and policy changes.",
+    href: "/news",
+    badge: "Updates"
+  }];
+  const stats = [{
+    label: "Acts & Statutes",
+    value: "200+",
+    icon: Gavel
+  }, {
+    label: "Court Judgments",
+    value: "10,000+",
+    icon: Scale
+  }, {
+    label: "Questions Answered",
+    value: "50,000+",
+    icon: MessageSquare
+  }, {
+    label: "Users Helped",
+    value: "25,000+",
+    icon: Users
+  }];
+  const useCases = ["Tenant-landlord disputes", "Consumer protection claims", "RTI applications", "Employment issues", "Property documentation", "Criminal law queries"];
+  const quickActions = [{
+    icon: MessageSquare,
+    label: "Ask Legal Question",
+    href: "/chat",
+    color: "bg-gold/20 text-gold"
+  }, {
+    icon: ScanSearch,
+    label: "Document Analyzer",
+    href: "/upload",
+    color: "bg-rose-500/20 text-rose-600"
+  }, {
+    icon: Briefcase,
+    label: "Track My Case",
+    href: "/cases",
+    color: "bg-purple-500/20 text-purple-600"
+  }, {
+    icon: Users,
+    label: "Find a Lawyer",
+    href: "/find-lawyer",
+    color: "bg-emerald-500/20 text-emerald-600"
+  }];
+  return <Layout>
       {/* Hero Section */}
       <section className="relative bg-gradient-hero py-16 md:py-24 lg:py-32 overflow-hidden">
         {/* Decorative elements with parallax */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute -top-32 -right-32 w-64 h-64 md:w-96 md:h-96 bg-gold/10 rounded-full blur-3xl animate-float" />
-          <div className="absolute -bottom-32 -left-32 w-64 h-64 md:w-96 md:h-96 bg-gold/5 rounded-full blur-3xl animate-float" style={{ animationDelay: '1.5s' }} />
+          <div className="absolute -bottom-32 -left-32 w-64 h-64 md:w-96 md:h-96 bg-gold/5 rounded-full blur-3xl animate-float" style={{
+          animationDelay: '1.5s'
+        }} />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gold/5 rounded-full blur-3xl animate-pulse-gold" />
         </div>
 
@@ -141,28 +133,18 @@ export default function Index() {
         
         {/* Scroll indicator */}
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce-subtle hidden md:block">
-          <div className="w-6 h-10 border-2 border-primary-foreground/30 rounded-full flex items-start justify-center p-2">
-            <div className="w-1.5 h-3 bg-gold rounded-full animate-slide-up" />
-          </div>
+          
         </div>
       </section>
 
       {/* Quick Actions Section */}
       <section className="py-8 md:py-12 bg-cream-dark border-b border-border">
         <div className="container">
-          <StaggerReveal 
-            className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4"
-            animation="scale"
-            staggerDelay={80}
-          >
-            {quickActions.map((action) => {
-              const Icon = action.icon;
-              return (
-                <Link key={action.label} to={action.href}>
-                  <Card 
-                    variant="interactive" 
-                    className="h-full card-hover group"
-                  >
+          <StaggerReveal className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4" animation="scale" staggerDelay={80}>
+            {quickActions.map(action => {
+            const Icon = action.icon;
+            return <Link key={action.label} to={action.href}>
+                  <Card variant="interactive" className="h-full card-hover group">
                     <CardContent className="p-4 flex flex-col items-center text-center gap-3">
                       <div className={`h-12 w-12 rounded-xl ${action.color} flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
                         <Icon className="h-6 w-6 transition-transform duration-300 group-hover:scale-110" />
@@ -170,9 +152,8 @@ export default function Index() {
                       <span className="font-medium text-sm transition-colors duration-300 group-hover:text-gold">{action.label}</span>
                     </CardContent>
                   </Card>
-                </Link>
-              );
-            })}
+                </Link>;
+          })}
           </StaggerReveal>
         </div>
       </section>
@@ -180,26 +161,17 @@ export default function Index() {
       {/* Stats Section */}
       <section className="py-10 md:py-12 border-b border-border overflow-hidden">
         <div className="container">
-          <StaggerReveal 
-            className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6"
-            animation="fade-up"
-            staggerDelay={100}
-          >
-            {stats.map((stat) => {
-              const Icon = stat.icon;
-              return (
-                <div 
-                  key={stat.label} 
-                  className="text-center group cursor-default"
-                >
+          <StaggerReveal className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6" animation="fade-up" staggerDelay={100}>
+            {stats.map(stat => {
+            const Icon = stat.icon;
+            return <div key={stat.label} className="text-center group cursor-default">
                   <div className="inline-flex items-center justify-center mb-2 transition-transform duration-300 group-hover:scale-110">
                     <Icon className="h-5 w-5 md:h-6 md:w-6 text-gold transition-transform duration-300 group-hover:rotate-12" />
                   </div>
                   <div className="font-display text-xl md:text-2xl lg:text-3xl font-bold text-foreground transition-colors duration-300 group-hover:text-gold">{stat.value}</div>
                   <div className="text-xs md:text-sm text-muted-foreground">{stat.label}</div>
-                </div>
-              );
-            })}
+                </div>;
+          })}
           </StaggerReveal>
         </div>
       </section>
@@ -218,19 +190,11 @@ export default function Index() {
             </p>
           </ScrollReveal>
 
-          <StaggerReveal 
-            className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"
-            animation="scale"
-            staggerDelay={100}
-          >
-            {features.map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <Link key={feature.title} to={feature.href}>
-                  <Card 
-                    variant="interactive" 
-                    className="h-full card-hover group"
-                  >
+          <StaggerReveal className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6" animation="scale" staggerDelay={100}>
+            {features.map(feature => {
+            const Icon = feature.icon;
+            return <Link key={feature.title} to={feature.href}>
+                  <Card variant="interactive" className="h-full card-hover group">
                     <CardHeader className="p-4 md:p-6">
                       <div className="flex items-start justify-between gap-2">
                         <div className="h-10 w-10 md:h-12 md:w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-3 md:mb-4 shrink-0 transition-all duration-300 group-hover:bg-gold/20 group-hover:scale-110">
@@ -247,9 +211,8 @@ export default function Index() {
                       </Button>
                     </CardContent>
                   </Card>
-                </Link>
-              );
-            })}
+                </Link>;
+          })}
           </StaggerReveal>
         </div>
       </section>
@@ -268,20 +231,11 @@ export default function Index() {
                 NyayaSahay provides guidance grounded in Indian law.
               </p>
               
-              <StaggerReveal 
-                className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-                animation="fade-up"
-                staggerDelay={80}
-              >
-                {useCases.map((useCase) => (
-                  <div 
-                    key={useCase} 
-                    className="flex items-center gap-2 group cursor-default"
-                  >
+              <StaggerReveal className="grid grid-cols-1 sm:grid-cols-2 gap-3" animation="fade-up" staggerDelay={80}>
+                {useCases.map(useCase => <div key={useCase} className="flex items-center gap-2 group cursor-default">
                     <CheckCircle2 className="h-4 w-4 md:h-5 md:w-5 text-gold shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" />
                     <span className="text-sm transition-colors duration-300 group-hover:text-gold">{useCase}</span>
-                  </div>
-                ))}
+                  </div>)}
               </StaggerReveal>
             </ScrollReveal>
 
@@ -334,25 +288,28 @@ export default function Index() {
               </h2>
             </ScrollReveal>
 
-            <StaggerReveal 
-              className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6"
-              animation="scale"
-              staggerDelay={120}
-            >
-              {[
-                { icon: Gavel, title: "Grounded in Law", desc: "All answers cite specific sections from Indian statutes and court judgments." },
-                { icon: Clock, title: "Updated Regularly", desc: "Our knowledge base is updated with new amendments and landmark judgments." },
-                { icon: Shield, title: "Privacy First", desc: "Your queries and documents are encrypted and never shared with third parties.", extraClass: "sm:col-span-2 md:col-span-1" }
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Card key={item.title} variant="default" className={`text-center p-4 md:p-6 card-hover group ${item.extraClass || ''}`}>
+            <StaggerReveal className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6" animation="scale" staggerDelay={120}>
+              {[{
+              icon: Gavel,
+              title: "Grounded in Law",
+              desc: "All answers cite specific sections from Indian statutes and court judgments."
+            }, {
+              icon: Clock,
+              title: "Updated Regularly",
+              desc: "Our knowledge base is updated with new amendments and landmark judgments."
+            }, {
+              icon: Shield,
+              title: "Privacy First",
+              desc: "Your queries and documents are encrypted and never shared with third parties.",
+              extraClass: "sm:col-span-2 md:col-span-1"
+            }].map(item => {
+              const Icon = item.icon;
+              return <Card key={item.title} variant="default" className={`text-center p-4 md:p-6 card-hover group ${item.extraClass || ''}`}>
                     <Icon className="h-6 w-6 md:h-8 md:w-8 text-gold mx-auto mb-3 md:mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" />
                     <h3 className="font-display font-semibold mb-2 text-sm md:text-base transition-colors duration-300 group-hover:text-gold">{item.title}</h3>
                     <p className="text-xs md:text-sm text-muted-foreground">{item.desc}</p>
-                  </Card>
-                );
-              })}
+                  </Card>;
+            })}
             </StaggerReveal>
           </div>
         </div>
@@ -363,7 +320,9 @@ export default function Index() {
         {/* Animated background elements */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute top-0 left-1/4 w-64 h-64 bg-gold/10 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-0 right-1/4 w-64 h-64 bg-gold/5 rounded-full blur-3xl animate-float" style={{ animationDelay: '2s' }} />
+          <div className="absolute bottom-0 right-1/4 w-64 h-64 bg-gold/5 rounded-full blur-3xl animate-float" style={{
+          animationDelay: '2s'
+        }} />
         </div>
         
         <div className="container relative z-10">
@@ -383,6 +342,5 @@ export default function Index() {
           </ScrollReveal>
         </div>
       </section>
-    </Layout>
-  );
+    </Layout>;
 }
