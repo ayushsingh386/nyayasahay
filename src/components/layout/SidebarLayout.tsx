@@ -4,6 +4,7 @@ import { AppSidebar } from "./AppSidebar";
 import { Footer } from "./Footer";
 import FAQChatbot from "@/components/FAQChatbot";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { NotificationCenter } from "@/components/NotificationCenter";
 import { useNavigationMode } from "./Layout";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ export function SidebarLayout({ children, showFooter = true }: SidebarLayoutProp
             </Tooltip>
             <div className="flex-1" />
             <NotificationCenter />
+            <ThemeToggle />
             <LanguageSwitcher />
           </header>
 
