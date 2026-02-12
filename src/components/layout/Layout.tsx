@@ -3,6 +3,7 @@ import { Header } from "./Header";
 import { Footer } from "./Footer";
 import FAQChatbot from "@/components/FAQChatbot";
 import { SidebarLayout } from "./SidebarLayout";
+import { LegalDisclaimer } from "@/components/LegalDisclaimer";
 
 type NavigationMode = "header" | "sidebar";
 
@@ -41,9 +42,12 @@ export function Layout({ children, showFooter = true }: LayoutProps) {
   if (mode === "sidebar") {
     return (
       <NavigationContext.Provider value={{ mode, setMode }}>
-        <SidebarLayout showFooter={showFooter}>
-          {children}
-        </SidebarLayout>
+        <div className="min-h-screen flex flex-col overflow-x-hidden">
+          <LegalDisclaimer />
+          <SidebarLayout showFooter={showFooter}>
+            {children}
+          </SidebarLayout>
+        </div>
       </NavigationContext.Provider>
     );
   }
@@ -52,6 +56,7 @@ export function Layout({ children, showFooter = true }: LayoutProps) {
     <NavigationContext.Provider value={{ mode, setMode }}>
       <div className="min-h-screen flex flex-col overflow-x-hidden">
         <Header />
+        <LegalDisclaimer />
         <main className="flex-1 w-full overflow-x-hidden">{children}</main>
         {showFooter && <Footer />}
         <FAQChatbot />
