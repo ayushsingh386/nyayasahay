@@ -15,6 +15,36 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Clear any stale Supabase auth data from localStorage on module load
+// This prevents infinite refresh loops from expired tokens
+function clearStaleAuthData() {
+  try {
+    const storageKey = `sb-jwhnsmtpneiihmvqxmkt-auth-token`;
+    const stored = localStorage.getItem(storageKey);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      // If the token has expired or is clearly invalid, remove it
+      if (parsed?.expires_at) {
+        const expiresAt = parsed.expires_at * 1000; // convert to ms
+        if (Date.now() > expiresAt) {
+          console.warn('Clearing expired auth session from localStorage');
+          localStorage.removeItem(storageKey);
+          return true;
+        }
+      }
+    }
+  } catch {
+    // If parsing fails, clear it
+    try {
+      localStorage.removeItem(`sb-jwhnsmtpneiihmvqxmkt-auth-token`);
+    } catch {}
+  }
+  return false;
+}
+
+// Run immediately on module load, before Supabase client tries to refresh
+clearStaleAuthData();
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -33,8 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // THEN check for existing session
     supabase.auth.getSession().then(({ data: { session }, error }) => {
       if (error) {
-        // Clear stale/invalid session data
-        console.warn('Session recovery failed, clearing stale session:', error.message);
+        console.warn('Session recovery failed, signing out:', error.message);
         supabase.auth.signOut().catch(() => {});
         setSession(null);
         setUser(null);
@@ -42,6 +71,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSession(session);
         setUser(session?.user ?? null);
       }
+      setLoading(false);
+    }).catch(() => {
+      // Network error during getSession - clear everything
+      console.warn('Network error during session check, clearing auth state');
+      localStorage.removeItem(`sb-jwhnsmtpneiihmvqxmkt-auth-token`);
+      setSession(null);
+      setUser(null);
       setLoading(false);
     });
 
