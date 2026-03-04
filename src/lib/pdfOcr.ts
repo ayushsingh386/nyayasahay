@@ -1,8 +1,11 @@
 import * as pdfjsLib from 'pdfjs-dist';
 import Tesseract from 'tesseract.js';
 
-// Set up PDF.js worker
-pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.js`;
+// Set up PDF.js worker - use the same version as the installed package
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+  'pdfjs-dist/build/pdf.worker.min.mjs',
+  import.meta.url
+).toString();
 
 export interface OCRProgress {
   stage: 'loading' | 'rendering' | 'ocr' | 'complete';
@@ -71,7 +74,27 @@ export async function extractTextWithOCR(
     
     // Load PDF
     const arrayBuffer = await file.arrayBuffer();
-    const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    
+    let pdfDoc: pdfjsLib.PDFDocumentProxy;
+    try {
+      pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    } catch (pdfError: any) {
+      console.error('PDF.js loading error:', pdfError);
+      // If worker fails, try with worker disabled
+      try {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = '';
+        pdfDoc = await pdfjsLib.getDocument({ 
+          data: arrayBuffer,
+          useWorkerFetch: false,
+          isEvalSupported: false,
+          useSystemFonts: true,
+        }).promise;
+      } catch (fallbackError: any) {
+        console.error('PDF.js fallback also failed:', fallbackError);
+        throw new Error(`Could not load PDF: ${fallbackError?.message || 'Unknown error'}. Please ensure the file is a valid PDF.`);
+      }
+    }
+    
     const numPages = pdfDoc.numPages;
     
     onProgress?.({ stage: 'loading', progress: 50 });
@@ -136,9 +159,9 @@ export async function extractTextWithOCR(
     }
     
     return fullText;
-  } catch (error) {
-    console.error('OCR extraction error:', error);
-    throw new Error('Failed to extract text from PDF. The document may be corrupted or password-protected.');
+  } catch (error: any) {
+    console.error('PDF extraction error:', error);
+    throw new Error(error?.message || 'Failed to extract text from PDF. Please try a different file.');
   }
 }
 
@@ -152,6 +175,6 @@ export async function requiresOCR(file: File): Promise<boolean> {
     const directText = await extractTextDirectly(pdfDoc);
     return directText === null;
   } catch {
-    return true; // If we can't check, assume OCR is needed
+    return true;
   }
 }
