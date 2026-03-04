@@ -64,16 +64,23 @@ export default function Auth() {
       if (isLogin) {
         const { error } = await signIn(email, password);
         if (error) {
-          if (error.message.includes('Invalid login credentials')) {
+          const msg = error.message || '';
+          if (msg.includes('Invalid login credentials')) {
             toast({
               title: 'Login Failed',
               description: 'Invalid email or password. Please try again.',
               variant: 'destructive',
             });
+          } else if (msg.includes('fetch') || msg.includes('network') || msg.includes('Failed to fetch')) {
+            toast({
+              title: 'Connection Error',
+              description: 'Unable to reach the server. Please check your internet connection and try again.',
+              variant: 'destructive',
+            });
           } else {
             toast({
               title: 'Login Failed',
-              description: error.message,
+              description: msg,
               variant: 'destructive',
             });
           }
@@ -87,26 +94,48 @@ export default function Auth() {
       } else {
         const { error } = await signUp(email, password);
         if (error) {
-          if (error.message.includes('already registered')) {
+          const msg = error.message || '';
+          if (msg.includes('already registered')) {
             toast({
               title: 'Signup Failed',
               description: 'This email is already registered. Please login instead.',
               variant: 'destructive',
             });
+          } else if (msg.includes('fetch') || msg.includes('network') || msg.includes('Failed to fetch')) {
+            toast({
+              title: 'Connection Error',
+              description: 'Unable to reach the server. Please check your internet connection and try again.',
+              variant: 'destructive',
+            });
           } else {
             toast({
               title: 'Signup Failed',
-              description: error.message,
+              description: msg,
               variant: 'destructive',
             });
           }
         } else {
           toast({
             title: 'Account Created!',
-            description: 'Your account has been created successfully.',
+            description: 'You are now signed in.',
           });
           navigate('/');
         }
+      }
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Something went wrong';
+      if (message.includes('fetch') || message.includes('Failed to fetch')) {
+        toast({
+          title: 'Connection Error',
+          description: 'Unable to reach the server. Please check your internet connection and try again.',
+          variant: 'destructive',
+        });
+      } else {
+        toast({
+          title: 'Error',
+          description: message,
+          variant: 'destructive',
+        });
       }
     } finally {
       setIsLoading(false);
