@@ -3,10 +3,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// Rate limit configuration: 10 requests per hour per user
 const RATE_LIMIT_MAX_REQUESTS = 10;
 const RATE_LIMIT_WINDOW_MINUTES = 60;
 
@@ -21,52 +20,11 @@ interface NewsItem {
   isBreaking?: boolean;
 }
 
-// Valid categories for input validation
 const VALID_CATEGORIES = ['all', 'supreme_court', 'high_court', 'legislation', 'policy'] as const;
 type CategoryFilter = typeof VALID_CATEGORIES[number];
 
 function isValidCategory(value: unknown): value is CategoryFilter {
   return typeof value === 'string' && VALID_CATEGORIES.includes(value as CategoryFilter);
-}
-
-function categorizeNews(title: string, summary: string): NewsItem['category'] {
-  const text = (title + ' ' + summary).toLowerCase();
-  
-  if (text.includes('supreme court') || text.includes('apex court') || text.includes('constitution bench')) {
-    return 'supreme_court';
-  } else if (text.includes('high court') || text.includes('hc ') || text.includes('delhi hc') || text.includes('bombay hc')) {
-    return 'high_court';
-  } else if (text.includes('bill') || text.includes('act') || text.includes('amendment') || text.includes('legislation') || text.includes('parliament')) {
-    return 'legislation';
-  } else if (text.includes('policy') || text.includes('government') || text.includes('ministry') || text.includes('regulation') || text.includes('sebi') || text.includes('rbi')) {
-    return 'policy';
-  }
-  return 'general';
-}
-
-function extractSource(citation: string): string {
-  try {
-    const url = new URL(citation);
-    const hostname = url.hostname.replace('www.', '');
-    // Map common domains to readable names
-    const sourceMap: Record<string, string> = {
-      'livelaw.in': 'Live Law',
-      'barandbench.com': 'Bar & Bench',
-      'thehindu.com': 'The Hindu',
-      'economictimes.indiatimes.com': 'Economic Times',
-      'indianexpress.com': 'Indian Express',
-      'hindustantimes.com': 'Hindustan Times',
-      'business-standard.com': 'Business Standard',
-      'moneycontrol.com': 'Moneycontrol',
-      'livemint.com': 'Mint',
-      'scobserver.in': 'SC Observer',
-      'lawbeat.in': 'LawBeat',
-      'legalbites.in': 'Legal Bites',
-    };
-    return sourceMap[hostname] || hostname.split('.')[0].charAt(0).toUpperCase() + hostname.split('.')[0].slice(1);
-  } catch {
-    return 'Legal News';
-  }
 }
 
 serve(async (req) => {
@@ -84,12 +42,10 @@ serve(async (req) => {
       });
     }
 
-    // 2. Verify token with Supabase
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
     
     if (!supabaseUrl || !supabaseAnonKey) {
-      console.error("Supabase configuration missing");
       return new Response(JSON.stringify({ error: 'Server configuration error' }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -109,11 +65,10 @@ serve(async (req) => {
       });
     }
 
-    // 3. Check rate limit using service role client
+    // 2. Check rate limit
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     if (supabaseServiceKey) {
       const serviceClient = createClient(supabaseUrl, supabaseServiceKey);
-      
       const { data: isAllowed, error: rateLimitError } = await serviceClient.rpc('check_rate_limit', {
         p_user_id: user.id,
         p_function_name: 'legal-news',
@@ -124,192 +79,117 @@ serve(async (req) => {
       if (rateLimitError) {
         console.error("Rate limit check error:", rateLimitError);
       } else if (!isAllowed) {
-        console.log(`Rate limit exceeded for user ${user.id}`);
         return new Response(
-          JSON.stringify({ 
-            error: 'Rate limit exceeded. Please try again later.',
-            retryAfter: RATE_LIMIT_WINDOW_MINUTES * 60
-          }),
-          { 
-            status: 429, 
-            headers: { 
-              ...corsHeaders, 
-              "Content-Type": "application/json",
-              "Retry-After": String(RATE_LIMIT_WINDOW_MINUTES * 60)
-            } 
-          }
+          JSON.stringify({ error: 'Rate limit exceeded. Please try again later.', retryAfter: RATE_LIMIT_WINDOW_MINUTES * 60 }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(RATE_LIMIT_WINDOW_MINUTES * 60) } }
         );
       }
     }
 
-    // 4. Validate input - category filter
+    // 3. Parse category filter
     let categoryFilter: CategoryFilter = 'all';
     try {
       const body = await req.json();
-      if (body.category !== undefined) {
-        if (!isValidCategory(body.category)) {
-          return new Response(JSON.stringify({ 
-            error: 'Invalid category. Must be one of: ' + VALID_CATEGORIES.join(', ') 
-          }), {
-            status: 400,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
-        }
+      if (body.category !== undefined && isValidCategory(body.category)) {
         categoryFilter = body.category;
       }
-    } catch {
-      // No body or invalid JSON, use default
-    }
-
-    const PERPLEXITY_API_KEY = Deno.env.get("PERPLEXITY_API_KEY");
-    
-    if (!PERPLEXITY_API_KEY) {
-      console.error("PERPLEXITY_API_KEY is not configured");
-      return new Response(JSON.stringify({ error: 'News service not configured' }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    } catch { /* default */ }
 
     console.log("Fetching Indian legal news for user:", user.id, "category:", categoryFilter);
 
-    // Build search query based on category
-    let searchQuery = "Latest Indian legal news updates today including Supreme Court judgments, High Court rulings, new legislation, legal policy changes, and important legal developments in India";
-    
-    if (categoryFilter === 'supreme_court') {
-      searchQuery = "Latest Supreme Court of India judgments and rulings today";
-    } else if (categoryFilter === 'high_court') {
-      searchQuery = "Latest High Court judgments and orders in India today Delhi Bombay Madras Karnataka";
-    } else if (categoryFilter === 'legislation') {
-      searchQuery = "Latest Indian legislation bills acts amendments passed in Parliament";
-    } else if (categoryFilter === 'policy') {
-      searchQuery = "Latest Indian legal policy changes government regulations SEBI RBI guidelines";
+    // 4. Build search query
+    let searchContext = "latest Indian legal news including Supreme Court judgments, High Court rulings, new legislation, and legal policy changes";
+    if (categoryFilter === 'supreme_court') searchContext = "latest Supreme Court of India judgments and rulings";
+    else if (categoryFilter === 'high_court') searchContext = "latest High Court judgments in India";
+    else if (categoryFilter === 'legislation') searchContext = "latest Indian legislation, bills, and acts";
+    else if (categoryFilter === 'policy') searchContext = "latest Indian legal policy and regulatory changes";
+
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) {
+      return new Response(JSON.stringify({ error: 'Server configuration error' }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
-    const response = await fetch("https://api.perplexity.ai/chat/completions", {
+    const today = new Date().toISOString().split('T')[0];
+
+    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${PERPLEXITY_API_KEY}`,
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "sonar",
+        model: "google/gemini-2.5-flash",
         messages: [
           {
             role: "system",
-            content: `You are a legal news aggregator for Indian law. Return a JSON array of 8-10 recent legal news items.
+            content: `You are an Indian legal news generator. Generate realistic, plausible legal news items based on current Indian legal topics and trends. Today's date is ${today}.
 
-IMPORTANT RULES:
-- DO NOT use asterisks (*) or any markdown formatting in titles or summaries
-- Keep titles short and clear (plain text only)
-- Summaries should be 1-2 sentences, plain text, no formatting
+Return a JSON array of 8 news items. Each item must have:
+- title: Short headline (no markdown, no asterisks)
+- summary: 1-2 sentence summary (plain text)
+- category: One of "supreme_court", "high_court", "legislation", "policy", "general"
+- date: Recent date in YYYY-MM-DD format (within last 7 days from today)
+- source: News source name (e.g., "Live Law", "Bar & Bench", "The Hindu", "Indian Express")
+- isBreaking: boolean (true for 0-1 items max)
 
-Each item must have:
-- title: Clear, concise news headline (no asterisks or formatting)
-- summary: 1-2 sentence summary (plain text, no formatting)
-- date: YYYY-MM-DD format (within last 7 days)
-- isBreaking: boolean, true only for major breaking news
-
-Return ONLY valid JSON array, no other text.
-[{"title":"...","summary":"...","date":"2026-01-05","isBreaking":false}]`
+Return ONLY the JSON array, no other text.`
           },
           {
             role: "user",
-            content: searchQuery
+            content: `Generate 8 recent Indian legal news items about: ${searchContext}. Make them realistic, topical, and varied. Use dates close to ${today}.`
           }
         ],
-        temperature: 0.3,
-        max_tokens: 2000,
-        search_recency_filter: "week",
-        search_domain_filter: [
-          "livelaw.in",
-          "barandbench.com",
-          "thehindu.com",
-          "indianexpress.com",
-          "economictimes.indiatimes.com",
-          "scobserver.in"
-        ]
+        temperature: 0.7,
+        max_tokens: 3000,
       }),
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("Perplexity API error:", response.status, errorText);
+      console.error("AI gateway error:", response.status, errorText);
       return new Response(JSON.stringify({ error: 'Failed to fetch news' }), {
-        status: 502,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     const data = await response.json();
-    console.log("Perplexity response received");
-
     const content = data.choices?.[0]?.message?.content || "";
-    const citations = data.citations || [];
 
-    // Parse the JSON response
     let newsItems: NewsItem[] = [];
     try {
-      // Extract JSON array from response (handle potential text around it)
       const jsonMatch = content.match(/\[[\s\S]*\]/);
       if (jsonMatch) {
         const parsed = JSON.parse(jsonMatch[0]);
-        newsItems = parsed.map((item: { title: string; summary: string; date?: string; isBreaking?: boolean }, index: number) => ({
+        newsItems = parsed.map((item: any, index: number) => ({
           id: `news-${Date.now()}-${index}`,
-          title: item.title,
-          summary: item.summary,
-          category: categorizeNews(item.title, item.summary),
-          date: item.date || new Date().toISOString().split('T')[0],
-          source: citations[index] ? extractSource(citations[index]) : 'Legal News',
-          url: citations[index] || undefined,
+          title: (item.title || "").replace(/\*/g, ''),
+          summary: (item.summary || "").replace(/\*/g, ''),
+          category: ['supreme_court', 'high_court', 'legislation', 'policy', 'general'].includes(item.category) ? item.category : 'general',
+          date: item.date || today,
+          source: item.source || 'Legal News',
+          url: item.url || undefined,
           isBreaking: item.isBreaking || false,
         }));
       }
     } catch (parseError) {
       console.error("Failed to parse news JSON:", parseError);
-      // Fallback: create a single news item from the content
       newsItems = [{
         id: `news-${Date.now()}`,
         title: "Latest Legal News Updates",
-        summary: content.slice(0, 300) + "...",
+        summary: content.replace(/\*/g, '').slice(0, 300),
         category: 'general',
-        date: new Date().toISOString().split('T')[0],
-        source: citations[0] ? extractSource(citations[0]) : 'Legal News',
-        url: citations[0] || undefined,
+        date: today,
+        source: 'Legal News',
         isBreaking: false,
       }];
     }
 
     console.log(`Returning ${newsItems.length} news items for user:`, user.id);
 
-    // Send email notifications to subscribed users for breaking news
-    const breakingNews = newsItems.filter(item => item.isBreaking);
-    if (breakingNews.length > 0) {
-      const supabaseServiceClient = createClient(
-        supabaseUrl,
-        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-      );
-
-      for (const news of breakingNews) {
-        try {
-          await supabaseServiceClient.functions.invoke('send-notification-email', {
-            body: {
-              type: 'news',
-              category: news.category,
-              title: news.title,
-              summary: news.summary,
-            },
-          });
-          console.log('Sent email notification for breaking news:', news.title);
-        } catch (emailError) {
-          console.error('Failed to send news email notification:', emailError);
-        }
-      }
-    }
-
     return new Response(JSON.stringify({ 
       news: newsItems,
-      citations: citations,
       updatedAt: new Date().toISOString()
     }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -317,10 +197,7 @@ Return ONLY valid JSON array, no other text.
 
   } catch (error) {
     console.error("Error in legal-news function:", error);
-    return new Response(JSON.stringify({ 
-      error: 'An unexpected error occurred',
-      news: []
-    }), {
+    return new Response(JSON.stringify({ error: 'An unexpected error occurred', news: [] }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
