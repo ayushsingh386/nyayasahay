@@ -1,8 +1,8 @@
 import * as pdfjsLib from 'pdfjs-dist';
+import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import Tesseract from 'tesseract.js';
 
-// Disable worker to avoid loading issues in bundled environments
-pdfjsLib.GlobalWorkerOptions.workerSrc = '';
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
 export interface OCRProgress {
   stage: 'loading' | 'rendering' | 'ocr' | 'complete';
@@ -76,9 +76,6 @@ export async function extractTextWithOCR(
     try {
       pdfDoc = await pdfjsLib.getDocument({ 
         data: arrayBuffer,
-        useWorkerFetch: false,
-        isEvalSupported: false,
-        useSystemFonts: true,
       }).promise;
     } catch (pdfError: any) {
       console.error('PDF.js loading error:', pdfError);
