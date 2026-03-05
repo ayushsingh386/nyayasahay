@@ -1,11 +1,8 @@
 import * as pdfjsLib from 'pdfjs-dist';
 import Tesseract from 'tesseract.js';
 
-// Set up PDF.js worker - use the same version as the installed package
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-  'pdfjs-dist/build/pdf.worker.min.mjs',
-  import.meta.url
-).toString();
+// Disable worker to avoid loading issues in bundled environments
+pdfjsLib.GlobalWorkerOptions.workerSrc = '';
 
 export interface OCRProgress {
   stage: 'loading' | 'rendering' | 'ocr' | 'complete';
@@ -77,22 +74,15 @@ export async function extractTextWithOCR(
     
     let pdfDoc: pdfjsLib.PDFDocumentProxy;
     try {
-      pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      pdfDoc = await pdfjsLib.getDocument({ 
+        data: arrayBuffer,
+        useWorkerFetch: false,
+        isEvalSupported: false,
+        useSystemFonts: true,
+      }).promise;
     } catch (pdfError: any) {
       console.error('PDF.js loading error:', pdfError);
-      // If worker fails, try with worker disabled
-      try {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = '';
-        pdfDoc = await pdfjsLib.getDocument({ 
-          data: arrayBuffer,
-          useWorkerFetch: false,
-          isEvalSupported: false,
-          useSystemFonts: true,
-        }).promise;
-      } catch (fallbackError: any) {
-        console.error('PDF.js fallback also failed:', fallbackError);
-        throw new Error(`Could not load PDF: ${fallbackError?.message || 'Unknown error'}. Please ensure the file is a valid PDF.`);
-      }
+      throw new Error(`Could not load PDF: ${pdfError?.message || 'Unknown error'}. Please ensure the file is a valid PDF.`);
     }
     
     const numPages = pdfDoc.numPages;
