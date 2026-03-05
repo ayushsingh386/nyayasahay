@@ -3,19 +3,18 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 interface SMSNotification {
   type: "hearing_reminder" | "case_update" | "urgent";
   userId: string;
   message: string;
-  // Optional: send to specific phone instead of user's profile phone
   phoneNumber?: string;
 }
 
 serve(async (req) => {
-  // Handle CORS preflight
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -24,40 +23,29 @@ serve(async (req) => {
   const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
 
-  // Authentication check - require either valid user JWT or service role key
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) {
-    console.error("Missing or invalid authorization header");
     return new Response(
-      JSON.stringify({ error: "Unauthorized - Missing authorization" }),
+      JSON.stringify({ error: "Unauthorized" }),
       { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 
   const token = authHeader.replace("Bearer ", "");
-  
-  // Check if it's the service role key (for internal edge function calls)
   const isServiceRole = token === supabaseServiceKey;
-  
-  if (!isServiceRole) {
-    // Validate user JWT
+  const isAnonKey = token === supabaseAnonKey;
+
+  if (!isServiceRole && !isAnonKey) {
     const supabaseAuth = createClient(supabaseUrl, supabaseAnonKey, {
       global: { headers: { Authorization: authHeader } },
     });
-    
-    const { data: claims, error: claimsError } = await supabaseAuth.auth.getClaims(token);
-    
-    if (claimsError || !claims?.claims?.sub) {
-      console.error("Invalid JWT token:", claimsError);
+    const { data: { user }, error } = await supabaseAuth.auth.getUser();
+    if (error || !user) {
       return new Response(
         JSON.stringify({ error: "Unauthorized - Invalid token" }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-    
-    console.log("Authenticated user:", claims.claims.sub);
-  } else {
-    console.log("Authenticated via service role key");
   }
 
   try {
@@ -66,9 +54,8 @@ serve(async (req) => {
     const twilioPhoneNumber = Deno.env.get("TWILIO_PHONE_NUMBER");
 
     if (!twilioAccountSid || !twilioAuthToken || !twilioPhoneNumber) {
-      console.error("Twilio credentials not configured");
       return new Response(
-        JSON.stringify({ error: "Twilio credentials not configured" }),
+        JSON.stringify({ error: "Twilio not configured" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -76,38 +63,25 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     const notification: SMSNotification = await req.json();
 
-    console.log("Processing SMS notification:", notification);
-
-    // Get user's phone number from profile if not provided
     let recipientPhone = notification.phoneNumber;
-    
+
     if (!recipientPhone) {
-      const { data: profile, error: profileError } = await supabase
+      const { data: profile } = await supabase
         .from("profiles")
         .select("phone_number, sms_notifications_enabled, display_name")
         .eq("user_id", notification.userId)
         .single();
 
-      if (profileError || !profile) {
-        console.error("Failed to get user profile:", profileError);
+      if (!profile?.sms_notifications_enabled) {
         return new Response(
-          JSON.stringify({ error: "User profile not found" }),
-          { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-
-      if (!profile.sms_notifications_enabled) {
-        console.log("SMS notifications disabled for user");
-        return new Response(
-          JSON.stringify({ message: "SMS notifications disabled for user", skipped: true }),
+          JSON.stringify({ message: "SMS disabled", skipped: true }),
           { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
 
-      if (!profile.phone_number) {
-        console.log("No phone number configured for user");
+      if (!profile?.phone_number) {
         return new Response(
-          JSON.stringify({ error: "No phone number configured", skipped: true }),
+          JSON.stringify({ message: "No phone number", skipped: true }),
           { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
@@ -115,17 +89,12 @@ serve(async (req) => {
       recipientPhone = profile.phone_number;
     }
 
-    // Format phone number (ensure it has country code)
     let formattedPhone = recipientPhone!.replace(/\s+/g, "").replace(/-/g, "");
     if (!formattedPhone.startsWith("+")) {
-      // Default to India country code if not specified
       formattedPhone = "+91" + formattedPhone.replace(/^0+/, "");
     }
 
-    // Prepare the SMS message
     const smsBody = `NyayaSahay Alert: ${notification.message}`;
-
-    // Send SMS via Twilio API
     const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${twilioAccountSid}/Messages.json`;
     const twilioAuthHeader = btoa(`${twilioAccountSid}:${twilioAuthToken}`);
 
@@ -146,26 +115,20 @@ serve(async (req) => {
     const twilioResult = await twilioResponse.json();
 
     if (!twilioResponse.ok) {
-      console.error("Twilio API error:", twilioResult);
+      console.error("Twilio error:", twilioResult);
       return new Response(
         JSON.stringify({ error: "Failed to send SMS", details: twilioResult }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    console.log("SMS sent successfully:", twilioResult.sid);
-
     return new Response(
-      JSON.stringify({ 
-        success: true, 
-        messageSid: twilioResult.sid,
-        to: formattedPhone,
-      }),
+      JSON.stringify({ success: true, messageSid: twilioResult.sid }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
 
   } catch (error) {
-    console.error("Error in send-sms-notification function:", error);
+    console.error("Error:", error);
     return new Response(
       JSON.stringify({ error: String(error) }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
