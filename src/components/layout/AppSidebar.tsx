@@ -11,7 +11,9 @@ import {
   LogIn,
   LogOut,
   User,
-  Settings
+  Settings,
+  Shield,
+  UserPlus
 } from "lucide-react";
 import { Scale as ScaleLogo } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
