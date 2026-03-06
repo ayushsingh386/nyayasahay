@@ -43,6 +43,7 @@ export function AppSidebar() {
   const { user, signOut } = useAuth();
   const { profile } = useProfile();
   const { t } = useLanguage();
+  const { isAdmin } = useAdmin();
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
 
