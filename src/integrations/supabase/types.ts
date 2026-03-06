@@ -194,6 +194,8 @@ export type Database = {
           phone: string | null
           practice_areas: Database["public"]["Enums"]["practice_area"][]
           rating: number | null
+          registered_by: string | null
+          status: string
           updated_at: string
         }
         Insert: {
@@ -212,6 +214,8 @@ export type Database = {
           phone?: string | null
           practice_areas: Database["public"]["Enums"]["practice_area"][]
           rating?: number | null
+          registered_by?: string | null
+          status?: string
           updated_at?: string
         }
         Update: {
@@ -230,6 +234,8 @@ export type Database = {
           phone?: string | null
           practice_areas?: Database["public"]["Enums"]["practice_area"][]
           rating?: number | null
+          registered_by?: string | null
+          status?: string
           updated_at?: string
         }
         Relationships: []
@@ -354,6 +360,24 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       lawyers_directory: {
@@ -418,8 +442,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
+      app_role: "admin" | "moderator" | "user"
       case_status:
         | "pending"
         | "in_progress"
@@ -565,6 +597,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["admin", "moderator", "user"],
       case_status: [
         "pending",
         "in_progress",

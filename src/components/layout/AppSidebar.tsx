@@ -11,12 +11,15 @@ import {
   LogIn,
   LogOut,
   User,
-  Settings
+  Settings,
+  Shield,
+  UserPlus
 } from "lucide-react";
 import { Scale as ScaleLogo } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useAdmin } from "@/hooks/useAdmin";
 import {
   Sidebar,
   SidebarContent,
@@ -40,6 +43,7 @@ export function AppSidebar() {
   const { user, signOut } = useAuth();
   const { profile } = useProfile();
   const { t } = useLanguage();
+  const { isAdmin } = useAdmin();
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
 
@@ -62,6 +66,7 @@ export function AppSidebar() {
     { path: "/upload", label: "Analyzer", icon: ScanSearch },
     { path: "/cases", label: t('nav.cases'), icon: Briefcase },
     { path: "/find-lawyer", label: t('nav.findLawyer'), icon: Users },
+    { path: "/register-lawyer", label: "Register as Lawyer", icon: UserPlus },
   ];
 
   const resourceNavItems = [
@@ -175,6 +180,16 @@ export function AppSidebar() {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              {isAdmin && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild tooltip="Admin Panel">
+                    <Link to="/admin">
+                      <Shield className="h-4 w-4" />
+                      <span>Admin Panel</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Settings">
                   <Link to="/profile">
