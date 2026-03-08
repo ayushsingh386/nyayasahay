@@ -47,7 +47,7 @@ export default function BookAppointment() {
 
   const [lawyer, setLawyer] = useState<LawyerInfo | null>(null);
   const [availability, setAvailability] = useState<AvailabilitySlot[]>([]);
-  const [bookedSlots, setBookedSlots] = useState<{ date: string; start_time: string }[]>([]);
+  const [bookedSlots, setBookedSlots] = useState<{ appointment_date: string; start_time: string }[]>([]);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [selectedTime, setSelectedTime] = useState('');
   const [consultationType, setConsultationType] = useState('video');
