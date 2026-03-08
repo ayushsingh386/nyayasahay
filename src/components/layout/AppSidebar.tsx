@@ -13,7 +13,8 @@ import {
   User,
   Settings,
   Shield,
-  UserPlus
+  UserPlus,
+  CalendarDays
 } from "lucide-react";
 import { Scale as ScaleLogo } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
