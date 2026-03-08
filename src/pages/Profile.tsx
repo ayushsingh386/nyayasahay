@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
+import { LawyerAvailabilityManager } from '@/components/LawyerAvailabilityManager';
 import { User, Mail, Camera, Loader2, Save, Phone, MessageSquare, Bell, BellRing } from 'lucide-react';
 
 const Profile = () => {
