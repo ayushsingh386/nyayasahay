@@ -239,7 +239,7 @@ export function LawyerAvailabilityManager() {
                   ))}
                 </div>
               </div>
-            )))}
+            ))}
           </div>
         )}
       </CardContent>
