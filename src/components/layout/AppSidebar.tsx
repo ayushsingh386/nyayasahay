@@ -83,8 +83,8 @@ export function AppSidebar() {
     { path: "/cases", label: t('nav.cases'), icon: Briefcase },
     { path: "/find-lawyer", label: t('nav.findLawyer'), icon: Users },
     { path: "/appointments", label: "My Appointments", icon: CalendarDays },
-    { path: "/register-lawyer", label: "Register as Lawyer", icon: UserPlus },
-    { path: "/lawyer-dashboard", label: "Lawyer Dashboard", icon: LayoutDashboard },
+    ...(!isLawyer ? [{ path: "/register-lawyer", label: "Register as Lawyer", icon: UserPlus }] : []),
+    ...(isLawyer ? [{ path: "/lawyer-dashboard", label: "Lawyer Dashboard", icon: LayoutDashboard }] : []),
   ];
 
   const resourceNavItems = [
