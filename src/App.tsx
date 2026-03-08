@@ -27,6 +27,7 @@ const Contact = lazy(() => import("./pages/Contact"));
 const LawyerRegistration = lazy(() => import("./pages/LawyerRegistration"));
 const BookAppointment = lazy(() => import("./pages/BookAppointment"));
 const MyAppointments = lazy(() => import("./pages/MyAppointments"));
+const LawyerDashboard = lazy(() => import("./pages/LawyerDashboard"));
 const AdminPanel = lazy(() => import("./pages/AdminPanel"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
