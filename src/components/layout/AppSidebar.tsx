@@ -19,6 +19,7 @@ import {
   CalendarDays
 } from "lucide-react";
 import { Scale as ScaleLogo } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useLanguage } from "@/hooks/useLanguage";
