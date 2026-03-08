@@ -25,6 +25,8 @@ const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
 const Contact = lazy(() => import("./pages/Contact"));
 const LawyerRegistration = lazy(() => import("./pages/LawyerRegistration"));
+const BookAppointment = lazy(() => import("./pages/BookAppointment"));
+const MyAppointments = lazy(() => import("./pages/MyAppointments"));
 const AdminPanel = lazy(() => import("./pages/AdminPanel"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
