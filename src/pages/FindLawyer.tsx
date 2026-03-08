@@ -484,7 +484,13 @@ export default function FindLawyer() {
                         </Link>
                       </div>
                     </DialogContent>
-                  </Dialog>
+                    </Dialog>
+                    <Link to={`/book-appointment/${lawyer.id}`} className="flex-1">
+                      <Button className="w-full bg-gold hover:bg-gold-dark text-navy">
+                        Request Consultation
+                      </Button>
+                    </Link>
+                  </div>
                 </CardContent>
               </Card>
             ))}
