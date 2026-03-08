@@ -50,6 +50,18 @@ export function AppSidebar() {
   const { isAdmin } = useAdmin();
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
+  const [isLawyer, setIsLawyer] = useState(false);
+
+  useEffect(() => {
+    if (!user) { setIsLawyer(false); return; }
+    supabase
+      .from('lawyers')
+      .select('id')
+      .eq('registered_by', user.id)
+      .eq('status', 'approved')
+      .maybeSingle()
+      .then(({ data }) => setIsLawyer(!!data));
+  }, [user]);
 
   const getInitials = () => {
     if (profile?.display_name) {
