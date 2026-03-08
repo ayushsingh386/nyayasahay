@@ -293,6 +293,10 @@ const Profile = () => {
           </Card>
         </ScrollReveal>
 
+        <ScrollReveal animation="fade-up" delay={350}>
+          <LawyerAvailabilityManager />
+        </ScrollReveal>
+
         <ScrollReveal animation="fade-up" delay={400}>
           <Button
             onClick={handleSaveProfile}
