@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { 
   MessageSquare, 
@@ -18,6 +19,7 @@ import {
   CalendarDays
 } from "lucide-react";
 import { Scale as ScaleLogo } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -48,6 +50,18 @@ export function AppSidebar() {
   const { isAdmin } = useAdmin();
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
+  const [isLawyer, setIsLawyer] = useState(false);
+
+  useEffect(() => {
+    if (!user) { setIsLawyer(false); return; }
+    supabase
+      .from('lawyers')
+      .select('id')
+      .eq('registered_by', user.id)
+      .eq('status', 'approved')
+      .maybeSingle()
+      .then(({ data }) => setIsLawyer(!!data));
+  }, [user]);
 
   const getInitials = () => {
     if (profile?.display_name) {
@@ -69,8 +83,8 @@ export function AppSidebar() {
     { path: "/cases", label: t('nav.cases'), icon: Briefcase },
     { path: "/find-lawyer", label: t('nav.findLawyer'), icon: Users },
     { path: "/appointments", label: "My Appointments", icon: CalendarDays },
-    { path: "/register-lawyer", label: "Register as Lawyer", icon: UserPlus },
-    { path: "/lawyer-dashboard", label: "Lawyer Dashboard", icon: LayoutDashboard },
+    ...(!isLawyer ? [{ path: "/register-lawyer", label: "Register as Lawyer", icon: UserPlus }] : []),
+    ...(isLawyer ? [{ path: "/lawyer-dashboard", label: "Lawyer Dashboard", icon: LayoutDashboard }] : []),
   ];
 
   const resourceNavItems = [
