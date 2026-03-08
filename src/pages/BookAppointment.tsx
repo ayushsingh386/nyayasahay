@@ -107,7 +107,7 @@ export default function BookAppointment() {
       const [endH, endM] = slot.end_time.split(':').map(Number);
       while (h < endH || (h === endH && m < endM)) {
         const timeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-        const isBooked = bookedSlots.some(b => b.start_time === timeStr + ':00');
+        const isBooked = bookedSlots.some(b => b.start_time?.startsWith(timeStr));
         if (!isBooked) times.push(timeStr);
         m += 30;
         if (m >= 60) { h++; m = 0; }

@@ -58,6 +58,8 @@ const App = () => (
                 <Route path="/terms" element={<TermsOfService />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/register-lawyer" element={<LawyerRegistration />} />
+                <Route path="/book-appointment/:lawyerId" element={<BookAppointment />} />
+                <Route path="/appointments" element={<MyAppointments />} />
                 <Route path="/admin" element={<AdminPanel />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>

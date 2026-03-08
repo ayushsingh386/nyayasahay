@@ -67,6 +67,7 @@ export function AppSidebar() {
     { path: "/upload", label: "Analyzer", icon: ScanSearch },
     { path: "/cases", label: t('nav.cases'), icon: Briefcase },
     { path: "/find-lawyer", label: t('nav.findLawyer'), icon: Users },
+    { path: "/appointments", label: "My Appointments", icon: CalendarDays },
     { path: "/register-lawyer", label: "Register as Lawyer", icon: UserPlus },
   ];
 
