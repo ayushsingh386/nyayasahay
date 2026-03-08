@@ -7,6 +7,7 @@ import {
   Users, 
   Newspaper, 
   ScanSearch,
+  LayoutDashboard,
   Home,
   LogIn,
   LogOut,
