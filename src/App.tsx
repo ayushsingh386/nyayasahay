@@ -61,6 +61,7 @@ const App = () => (
                 <Route path="/register-lawyer" element={<LawyerRegistration />} />
                 <Route path="/book-appointment/:lawyerId" element={<BookAppointment />} />
                 <Route path="/appointments" element={<MyAppointments />} />
+                <Route path="/lawyer-dashboard" element={<LawyerDashboard />} />
                 <Route path="/admin" element={<AdminPanel />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
