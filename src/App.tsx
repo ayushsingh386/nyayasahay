@@ -25,6 +25,8 @@ const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
 const Contact = lazy(() => import("./pages/Contact"));
 const LawyerRegistration = lazy(() => import("./pages/LawyerRegistration"));
+const BookAppointment = lazy(() => import("./pages/BookAppointment"));
+const MyAppointments = lazy(() => import("./pages/MyAppointments"));
 const AdminPanel = lazy(() => import("./pages/AdminPanel"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -56,6 +58,8 @@ const App = () => (
                 <Route path="/terms" element={<TermsOfService />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/register-lawyer" element={<LawyerRegistration />} />
+                <Route path="/book-appointment/:lawyerId" element={<BookAppointment />} />
+                <Route path="/appointments" element={<MyAppointments />} />
                 <Route path="/admin" element={<AdminPanel />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>

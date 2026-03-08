@@ -474,10 +474,12 @@ export default function FindLawyer() {
                           </p>
                         </div>
 
-                        <Button className="w-full bg-gold hover:bg-gold-dark text-navy">
-                          <UserCheck className="h-4 w-4 mr-2" />
-                          Request Consultation
-                        </Button>
+                        <Link to={`/book-appointment/${lawyer.id}`} className="block">
+                          <Button className="w-full bg-gold hover:bg-gold-dark text-navy">
+                            <UserCheck className="h-4 w-4 mr-2" />
+                            Book Consultation
+                          </Button>
+                        </Link>
                       </div>
                     </DialogContent>
                   </Dialog>
